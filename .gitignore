@@ -1,0 +1,28 @@
+# ---- secrets: never upload ----
+.dtg_keys
+.agent_keys
+.env
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# ---- environments and caches ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ---- run outputs (created again by every run) ----
+run_log*.jsonl
+run_log*.json
+*.log
+tunnel.log*
+evaluation_report.*
+evaluation_tables.csv
+llm_explanations.csv
+confusion_matrix.svg
+dataset_summary.csv
+
+# ---- unpacked data (the compressed .gz is in the repository; GitHub refuses files over 100 MB) ----
+data/attacked_whole-network3_campaigns.json

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Digital Twin Guardian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070c16; --panel: #0e1626; --panel2: #121c30; --line: #1e2a42; --line2: #2a3958;
+    --text: #e6edf7; --muted: #a3aec2; --dim: #7d8aa3;
+    --teal: #2dd4bf; --red: #f25f6b; --amber: #f5a524; --blue: #5b9cf6; --violet: #a394ff; --green: #34d399; --gray: #6b7790;
+    --head: "Space Grotesk", "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "Inter", system-ui, sans-serif; }
+  body { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+         background-size: 48px 48px; background-attachment: fixed; }
+  body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(45,212,191,.07), transparent 60%), rgba(7,12,22,.94); pointer-events: none; z-index: -1; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 18px 24px 32px; }
+  h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: -.01em; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .panel { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .panel h2 { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text); }
+  .panel h2 .sub { font-family: "Inter", sans-serif; font-weight: 400; font-size: 13px; color: var(--muted); margin-left: auto; }
+
+  /* header */
+  header { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 26px; font-weight: 700; }
+  .brand .tag { font-size: 13.5px; color: var(--muted); }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+  .pill b { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray); box-shadow: 0 0 0 0 currentColor; }
+  .dot.live { animation: ping 1.8s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(45,212,191,.55); } 80%,100% { box-shadow: 0 0 0 8px rgba(45,212,191,0); } }
+  .progress { width: 180px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--blue)); transition: width .5s; }
+
+  /* alert banner */
+  .banner { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 14px; margin-bottom: 14px; border: 1px solid; font-size: 15px; }
+  .banner .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+  .banner .t { font-family: var(--head); font-weight: 600; font-size: 19px; }
+  .banner .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .banner.ok { background: rgba(52,211,153,.07); border-color: rgba(52,211,153,.35); }
+  .banner.ok .ic { background: rgba(52,211,153,.15); color: var(--green); }
+  .bclose { margin-left: 6px; font-size: 15px; padding: 4px 10px; }
+  .bclose:hover { color: var(--red); border-color: var(--red); }
+  .banner.attack { background: rgba(242,95,107,.10); border-color: rgba(242,95,107,.6); animation: alarm 1.6s ease-in-out infinite; }
+  .banner.attack .ic { background: rgba(242,95,107,.2); color: var(--red); }
+  .banner.quarantine { background: rgba(245,165,36,.09); border-color: rgba(245,165,36,.5); }
+  .banner.quarantine .ic { background: rgba(245,165,36,.18); color: var(--amber); }
+  .banner.investigate { background: rgba(91,156,246,.08); border-color: rgba(91,156,246,.45); }
+  .banner.investigate .ic { background: rgba(91,156,246,.18); color: var(--blue); }
+  .banner.offline { background: rgba(107,119,144,.12); border-color: var(--line2); }
+  @keyframes alarm { 0%,100% { box-shadow: 0 0 0 0 rgba(242,95,107,0); } 50% { box-shadow: 0 0 28px 0 rgba(242,95,107,.25); } }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+  .c-red { color: var(--red); background: rgba(242,95,107,.12); border-color: rgba(242,95,107,.4); }
+  .c-amber { color: var(--amber); background: rgba(245,165,36,.12); border-color: rgba(245,165,36,.4); }
+  .c-teal { color: var(--teal); background: rgba(45,212,191,.10); border-color: rgba(45,212,191,.35); }
+  .c-blue { color: var(--blue); background: rgba(91,156,246,.12); border-color: rgba(91,156,246,.4); }
+  .c-violet { color: var(--violet); background: rgba(163,148,255,.12); border-color: rgba(163,148,255,.4); }
+  .c-gray { color: var(--muted); background: rgba(107,119,144,.12); border-color: var(--line2); }
+  .c-green { color: var(--green); background: rgba(52,211,153,.10); border-color: rgba(52,211,153,.35); }
+
+  /* kpis */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .kpi .l { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .kpi .v { font-family: var(--head); font-size: 34px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* main grid */
+  .main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } }
+  .twin { position: relative; }
+  .twin svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* agent panel */
+  .incident { border: 1px solid var(--line2); border-radius: 14px; padding: 14px; background: rgba(7,12,22,.45); margin-bottom: 10px; }
+  .incident .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .incident .id { font-family: var(--mono); font-weight: 600; font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 14px 0 10px; }
+  .step { text-align: center; font-size: 13px; color: var(--dim); }
+  .step .bar { height: 4px; border-radius: 2px; background: var(--line2); margin-bottom: 6px; }
+  .step.done { color: var(--text); } .step.done .bar { background: var(--teal); }
+  .step.now { color: var(--text); } .step.now .bar { background: var(--amber); animation: blink 1s infinite; }
+  .step.bad { color: var(--red); } .step.bad .bar { background: var(--red); }
+  @keyframes blink { 50% { opacity: .35; } }
+  .llm { border-left: 0; background: rgba(163,148,255,.07); border: 1px solid rgba(163,148,255,.25); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .llm .h { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--violet); margin-bottom: 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .llm p { margin: 0; color: #d6dcf2; }
+  .facts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .empty { color: var(--muted); padding: 18px 4px; text-align: center; font-size: 15px; }
+
+  /* channels */
+  .channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .channels { grid-template-columns: 1fr; } }
+  .hint { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 15px; padding: 18px; border: 1px dashed var(--line2); border-radius: 14px; }
+  .x { background: none; border: 1px solid var(--line2); color: var(--muted); border-radius: 8px; padding: 2px 9px; cursor: pointer; font-size: 14px; }
+  .x:hover { color: var(--text); border-color: var(--muted); }
+  .ihead { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .iid { font-size: 16px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .itopic { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .others { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .ialarm { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; background: rgba(245,165,36,.15); color: var(--amber); }
+  .ialarm .svgico { width: 24px; height: 24px; }
+  .ialarm.on { background: rgba(242,95,107,.18); color: var(--red); animation: alarmbox 1s ease-in-out infinite; }
+  .ialarm.ok { background: rgba(52,211,153,.14); color: var(--green); }
+  @keyframes alarmbox { 0%,100% { box-shadow: 0 0 0 0 rgba(242,95,107,.6); } 50% { box-shadow: 0 0 0 10px rgba(242,95,107,0); } }
+  .vstep { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 12px; }
+  .vstep::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 2px; width: 2px; background: var(--line2); }
+  .vstep:last-child::before { display: none; }
+  .vstep .dotc { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; background: var(--panel); color: var(--dim); position: relative; z-index: 1; }
+  .vstep .tt { font-weight: 600; font-size: 15.5px; display: flex; gap: 10px; align-items: baseline; padding-top: 5px; }
+  .vstep .tm { font-family: var(--mono); font-size: 12.5px; color: var(--dim); font-weight: 400; margin-left: auto; }
+  .vstep .dd { font-size: 14px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+  .vstep .dd .chip { margin: 2px 2px 0 0; }
+  .vstep.st-pending { opacity: .42; }
+  .vstep.st-done .dotc, .vstep.st-idle .dotc { border-color: var(--teal); color: var(--teal); }
+  .vstep.st-done::before { background: var(--teal); }
+  .vstep.st-alarm .dotc { border-color: var(--red); color: var(--red); background: rgba(242,95,107,.14); }
+  .vstep.st-alarm .tt { color: var(--red); } .vstep.st-alarm::before { background: var(--teal); }
+  .vstep.st-active .dotc { border-color: var(--amber); color: var(--amber); }
+  .vstep.st-active .dotc::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--amber); animation: ringout 1.3s ease-out infinite; }
+  .vstep.st-act .dotc { border-color: var(--amber); color: #1a1205; background: var(--amber); }
+  .vstep.st-act .tt { color: var(--amber); } .vstep.st-act::before { background: var(--teal); }
+  .vstep.st-warn .dotc { border-color: var(--amber); color: var(--amber); }
+  .vstep.st-bad .dotc { border-color: var(--red); color: #fff; background: var(--red); } .vstep.st-bad .tt { color: var(--red); }
+  @keyframes ringout { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+  .vstep.enter { animation: stepin .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes stepin { from { opacity: 0; transform: translateX(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+  .llmtxt { margin-top: 8px; background: rgba(163,148,255,.08); border: 1px solid rgba(163,148,255,.3); border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.6; color: #dfe3f7; }
+  .caret { display: inline-block; width: 8px; height: 16px; background: var(--violet); margin-left: 2px; vertical-align: -2px; animation: blink .8s infinite; }
+  .thinking i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--violet); margin-left: 4px; animation: dots 1.2s infinite; }
+  .thinking i:nth-child(2) { animation-delay: .2s; } .thinking i:nth-child(3) { animation-delay: .4s; }
+  @keyframes dots { 0%,80%,100% { opacity: .2; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .idle { text-align: center; padding: 6px 0 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .radar { width: 64px; height: 64px; margin: 4px auto 10px; border-radius: 50%; border: 2px solid rgba(45,212,191,.5); position: relative;
+           background: conic-gradient(from 0deg, rgba(45,212,191,.45), transparent 30%); animation: spin 2.4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chbar { display: flex; align-items: center; gap: 10px; margin: 2px 2px 12px; font-size: 15px; }
+  .chbar .x { font-size: 14px; padding: 6px 14px; }
+  .pw { position: relative; }
+  .hidebtn { position: absolute; top: 8px; right: 8px; z-index: 5; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2);
+             color: var(--muted); cursor: pointer; font-size: 13px; opacity: 0; transition: opacity .15s; }
+  .pw:hover > .hidebtn, .hidebtn:focus-visible { opacity: 1; }
+  .hidebtn:hover { color: var(--red); border-color: var(--red); }
+  section.pw > .hidebtn { top: 12px; right: 12px; }
+  .panel h2 .sub { margin-right: 34px; }
+  .laywrap { position: relative; }
+  .laybtn { cursor: pointer; font: inherit; font-size: 13.5px; color: var(--text); }
+  .laybtn:hover { border-color: var(--teal); }
+  .laymenu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 260px; background: var(--panel2); border: 1px solid var(--line2); border-radius: 14px;
+             padding: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .laymenu .lh { font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 2px 4px 8px; }
+  .laymenu label { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 8px; cursor: pointer; font-size: 14.5px; }
+  .laymenu label:hover { background: rgba(255,255,255,.04); }
+  .laymenu input { width: 16px; height: 16px; accent-color: #2dd4bf; }
+  .agentp.solo #agent { position: static; max-height: 640px; }
+  .tbtn { cursor: pointer; font: inherit; font-size: 13.5px; color: var(--text); }
+  .tbtn:hover { border-color: var(--teal); }
+  .tbtn[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); background: rgba(45,212,191,.1); }
+  #sound-btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(245,165,36,.1); }
+  body.calm *, body.calm *::before, body.calm *::after { animation: none !important; transition: none !important; }
+  body.light { --bg: #eef1f6; --panel: #ffffff; --panel2: #fbfcfe; --line: #e1e6ee; --line2: #cfd7e3; --text: #172033; --muted: #4f5b72; --dim: #67738b;
+               --teal: #0e9384; --red: #d63a4a; --amber: #b86e00; --blue: #2f6fdb; --violet: #6a54e0; --green: #14935f; }
+  body.light::before { background: radial-gradient(ellipse at 50% 0%, rgba(14,147,132,.06), transparent 60%), rgba(238,241,246,.93); }
+  body.light .pl-name { fill: #172033; }
+  body.light .nd { fill: #ffffff; }
+  body.light .llm p, body.light .llmtxt { color: #26324a; }
+  body.light .toast { background: #ffffff; color: var(--text); box-shadow: 0 12px 32px rgba(23,32,51,.18); }
+  body.light .laymenu { box-shadow: 0 16px 40px rgba(23,32,51,.18); }
+  body.light .vstep.st-act .dotc { color: #ffffff; }
+  #inc-btn { font-size: 13px; padding: 5px 12px; }
+  #inc-btn b { color: var(--text); }
+  .incmenu { width: 380px; max-height: 420px; overflow-y: auto; }
+  .incrow { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 8px; border: 0; border-radius: 8px;
+            background: none; color: var(--text); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+  .incrow:hover, .incrow.sel { background: rgba(45,212,191,.08); }
+  .incrow .mono { font-weight: 600; }
+  .incrow .muted { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pinned-note { display: flex; align-items: center; gap: 8px; margin: -6px 0 12px; font-size: 13px; color: var(--amber); }
+  #agent, .incmenu, .laymenu, .feed, .tbl { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  #agent:hover, .incmenu:hover, .laymenu:hover, .feed:hover, .tbl:hover { scrollbar-color: rgba(139,152,176,.55) transparent; }
+  #agent::-webkit-scrollbar, .incmenu::-webkit-scrollbar { width: 8px; background: transparent; }
+  #agent::-webkit-scrollbar-button, .incmenu::-webkit-scrollbar-button { display: none; }
+  #agent::-webkit-scrollbar-thumb, .incmenu::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+  #agent:hover::-webkit-scrollbar-thumb, .incmenu:hover::-webkit-scrollbar-thumb { background: rgba(139,152,176,.55); }
+  /* scrollbars: hidden until the mouse is over the box, thin, no arrows */
+  #agent, .incmenu, .laymenu, .feed, .tbl { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  #agent:hover, .incmenu:hover, .laymenu:hover, .feed:hover, .tbl:hover { scrollbar-color: var(--line2) transparent; }
+  #agent::-webkit-scrollbar, .incmenu::-webkit-scrollbar, .laymenu::-webkit-scrollbar { width: 8px; background: transparent; }
+  #agent::-webkit-scrollbar-button, .incmenu::-webkit-scrollbar-button, .laymenu::-webkit-scrollbar-button { display: none; height: 0; }
+  #agent::-webkit-scrollbar-thumb, .incmenu::-webkit-scrollbar-thumb, .laymenu::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+  #agent:hover::-webkit-scrollbar-thumb, .incmenu:hover::-webkit-scrollbar-thumb, .laymenu:hover::-webkit-scrollbar-thumb { background: var(--line2); }
+  #agent::-webkit-scrollbar-track, .incmenu::-webkit-scrollbar-track, .laymenu::-webkit-scrollbar-track { background: transparent; }
+  .pin { cursor: pointer; }
+  .agentp { position: relative; }
+  .agentp #agent { position: absolute; top: 58px; left: 18px; right: 12px; bottom: 16px; overflow-y: auto; padding-right: 6px; }
+  @media (max-width: 1100px) { .agentp #agent { position: static; max-height: 640px; } }
+  .banner { min-height: 72px; }
+  .ch .vals b { min-width: 7ch; }
+  #packets, #packets * { pointer-events: none; }
+  .pin:hover .nd { stroke-width: 7; }
+  .ch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; animation: slide .3s ease-out; transition: border-color .3s, box-shadow .3s; }
+  .ch.s-under_attack { border-color: rgba(242,95,107,.7); box-shadow: 0 0 22px -6px rgba(242,95,107,.45); }
+  .ch.s-quarantined { border-color: rgba(245,165,36,.6); }
+  .ch.s-investigating { border-color: rgba(91,156,246,.5); }
+  .ch .row { display: flex; align-items: center; gap: 8px; }
+  .ch .name { font-family: var(--mono); font-weight: 600; font-size: 16px; }
+  .ch .topic { font-size: 13px; color: var(--muted); }
+  .ch .vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 6px; }
+  .ch .vals div { font-size: 13px; color: var(--muted); }
+  .ch .vals b { display: block; font-family: var(--mono); font-size: 22px; color: var(--text); font-weight: 600; }
+  .ch canvas { width: 100%; height: 120px; display: block; }
+
+  /* bottom */
+  .bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; }
+  @media (max-width: 1100px) { .bottom { grid-template-columns: 1fr; } }
+  .feed { max-height: 460px; overflow-y: auto; padding-right: 4px; }
+  .ev { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .ev:last-child { border-bottom: 0; }
+  .ev .ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+  .ev .ttl { font-weight: 600; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .ev .ttl span { font-weight: 400; color: var(--dim); font-size: 12.5px; font-family: var(--mono); }
+  .ev .bd { font-size: 14px; color: var(--muted); word-break: break-word; }
+  .k-critical .ico { background: rgba(242,95,107,.15); color: var(--red); }
+  .k-llm .ico { background: rgba(163,148,255,.15); color: var(--violet); }
+  .k-good .ico { background: rgba(52,211,153,.13); color: var(--green); }
+  .k-action .ico { background: rgba(245,165,36,.14); color: var(--amber); }
+  .k-warning .ico { background: rgba(245,165,36,.14); color: var(--amber); }
+  .k-info .ico { background: rgba(91,156,246,.12); color: var(--blue); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11.5px; padding: 8px; border-bottom: 1px solid var(--line2); position: sticky; top: 0; background: var(--panel2); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl { max-height: 460px; overflow: auto; }
+
+  /* toasts */
+  .toasts { position: fixed; top: 18px; right: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 50; width: 360px; }
+  .toast { background: #1a1220; border: 1px solid rgba(242,95,107,.7); border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45); animation: slide .35s ease-out; }
+  .toast.amber { background: #1c160b; border-color: rgba(245,165,36,.7); }
+  .toast.green { background: #0d1a16; border-color: rgba(52,211,153,.6); }
+  .toast .t { font-family: var(--head); font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .toast .b { font-size: 14px; color: var(--muted); margin-top: 3px; }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .svgico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8.5 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8.5 Z" fill="rgba(45,212,191,.12)" stroke="#2dd4bf" stroke-width="2"/><rect x="14" y="14" width="12" height="12" rx="3" fill="none" stroke="#2dd4bf" stroke-width="2"/><rect x="17.5" y="17.5" width="5" height="5" rx="1" fill="#2dd4bf"/></svg>
+      <div><h1>Agentic Digital Twin Guardian</h1><div class="tag">Agentic AI protection for IoT digital twins · <span id="m-device">—</span></div></div>
+    </div>
+    <div class="pills">
+      <span class="pill"><span class="dot" id="d-agent"></span>Cloud agent <b id="m-agent">—</b></span>
+      <span class="pill"><span class="dot" id="d-llm"></span>LLM <b id="m-llm">—</b></span>
+      <button class="pill tbtn" id="sound-btn" aria-pressed="false" title="Play a sound for alarms and agent actions"><svg class="svgico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Sound off</span></button>
+      <button class="pill tbtn" id="calm-btn" aria-pressed="false" title="Stop pulsing and moving effects"><svg class="svgico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Calm</span></button>
+      <button class="pill tbtn" id="theme-btn" title="Switch light / dark"><svg class="svgico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span></button>
+      <span class="laywrap"><button class="pill laybtn" id="layout-btn" aria-expanded="false"><svg class="svgico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Layout</button>
+        <div class="laymenu" id="layout-menu" hidden><div class="lh">Show on the dashboard</div><div id="layout-list"></div><button class="x" id="layout-reset" style="margin-top:8px; width:100%">Show everything</button></div></span>
+      <span class="pill"><div class="progress" title="readings processed"><div id="bar"></div></div><b class="mono" id="m-progress">0</b></span>
+    </div>
+  </header>
+
+  <div class="pw" data-panel="banner"><button class="hidebtn" data-hide="banner" title="Hide alert banner" aria-label="Hide alert banner">✕</button><div class="banner ok" id="banner"></div></div>
+  <div class="kpis" id="kpis" data-panel="kpis"></div>
+
+  <div class="main" id="main">
+    <section class="panel twin pw" data-panel="twin"><button class="hidebtn" data-hide="twin" title="Hide digital twin" aria-label="Hide digital twin">✕</button>
+      <h2>Digital twin · <span id="twin-title" style="font-weight:500">weather station</span><span class="sub" id="twin-sub">click a sensor to open its channel</span></h2>
+      <svg id="twin" viewBox="0 0 760 545" role="img" aria-label="Digital twin of the weather station drawn as a chip with seven sensor channels"></svg>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Normal</span><span><i style="background:var(--red)"></i>Under attack</span>
+        <span><i style="background:var(--amber)"></i>Quarantined</span><span><i style="background:var(--blue)"></i>Investigating / recovering</span>
+        <span><i style="background:var(--gray)"></i>Offline</span>
+      </div>
+    </section>
+    <section class="panel agentp pw" data-panel="agent"><button class="hidebtn" data-hide="agent" title="Hide agent response" aria-label="Hide agent response">✕</button>
+      <h2><svg class="svgico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>Agent response<span class="sub" id="agent-sub">live: what the agent is doing now</span>
+        <span class="laywrap" style="margin-right:34px"><button class="x" id="inc-btn" aria-expanded="false">All incidents <b id="inc-count">0</b> ▾</button>
+        <div class="laymenu incmenu" id="inc-menu" hidden><div class="lh">Incidents · click one to see what the agent did</div><div id="inc-list"></div></div></span></h2>
+      <div id="agent"></div>
+    </section>
+  </div>
+
+  <div class="pw" data-panel="channels"><button class="hidebtn" data-hide="channels" title="Hide channels" aria-label="Hide channels">✕</button><div class="chbar"><span class="muted">Channels</span><button class="x" id="open-all">Open all 7</button><button class="x" id="close-all">Close all</button></div>
+  <div class="channels" id="channels"><div class="hint" id="hint">Click a sensor pin on the digital twin to open its channel here, or open all seven.</div></div>
+</div>
+</div>
+
+<script>
+const NAMES = {
+  "iiot/weather/temp": ["Temperature", "°C"], "iiot/weather/bmp180/temp": ["BMP180 temp", "°C"],
+  "iiot/weather/lineartemp": ["Linear temp", "°C"], "iiot/weather/analogtemp": ["Analog temp", "°C"],
+  "iiot/weather/humidity": ["Humidity", "%"], "iiot/weather/bmp180/pressure": ["Pressure", "Pa"],
+  "iiot/weather/bmp180/altitude": ["Altitude", "m"] };
+const nm = (t) => (NAMES[t] || [String(t).replace(/^iiot\//, ""), ""])[0];
+const unit = (t) => (NAMES[t] || ["", ""])[1];
+const COL = { normal: "#2dd4bf", under_attack: "#f25f6b", quarantined: "#f5a524", investigating: "#5b9cf6", recovering: "#5b9cf6", offline: "#6b7790", unprotected: "#6b7790" };
+const STATUS_TXT = { normal: "Normal", under_attack: "Under attack", quarantined: "Quarantined", investigating: "Investigating", recovering: "Recovering", offline: "Offline", unprotected: "Unprotected" };
+const STATUS_CHIP = { normal: "c-teal", under_attack: "c-red", quarantined: "c-amber", investigating: "c-blue", recovering: "c-blue", offline: "c-gray", unprotected: "c-gray" };
+const ATTACK = { bias_offset: "Bias offset", replay: "Replay", stealthy_fdi: "Stealthy drift", unknown: "Unknown" };
+const ACTION = { quarantine_channel: "Quarantine channel", quarantine_and_rollback: "Quarantine and roll back", alert_only: "Alert only", hold_reading: "Hold readings", none: "—" };
+const INC_CHIP = { open: "c-amber", analyzing: "c-violet", quarantined: "c-amber", probation: "c-blue", resolved: "c-green", dismissed: "c-gray", closed: "c-gray", rejected: "c-amber", alert_only: "c-amber", escalated: "c-red", escalated_closed: "c-gray", released_by_admin: "c-gray" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (x, d = 2) => (x === null || x === undefined || isNaN(x)) ? "—" : (+x).toFixed(Math.abs(x) >= 1000 ? 0 : d);
+const ICON = {
+  shield: '<svg class="svgico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  alert: '<svg class="svgico" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+  lock: '<svg class="svgico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+  search: '<svg class="svgico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>',
+  spark: '<svg class="svgico" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
+  check: '<svg class="svgico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
+  bolt: '<svg class="svgico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  info: '<svg class="svgico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>',
+  wifi: '<svg class="svgico" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01"/></svg>' };
+const NOTE_ICON = { critical: "alert", llm: "spark", good: "check", action: "lock", warning: "alert", info: "info" };
+
+/* ---------------------------------------------------------------- the twin chip */
+const CX = 380, CY = 270, CH = 180;
+const PINS = [  // order matches the channel list of the station
+  { t: "iiot/weather/temp",            d: [[CX - 90, CY], [150, CY]], side: "left" },
+  { t: "iiot/weather/bmp180/temp",     d: [[CX - 55, CY - 90], [CX - 55, CY - 125], [CX - 150, CY - 165], [CX - 150, CY - 180]], lx: CX - 110, ly: 56, side: "top" },
+  { t: "iiot/weather/lineartemp",      d: [[CX, CY - 90], [CX, CY - 180]],                                    lx: CX, ly: 56, side: "top" },
+  { t: "iiot/weather/analogtemp",      d: [[CX + 55, CY - 90], [CX + 55, CY - 125], [CX + 150, CY - 165], [CX + 150, CY - 180]], lx: CX + 110, ly: 56, side: "top" },
+  { t: "iiot/weather/humidity",        d: [[CX + 90, CY], [610, CY]], side: "right" },
+  { t: "iiot/weather/bmp180/pressure", d: [[CX - 40, CY + 90], [CX - 40, CY + 125], [CX - 95, CY + 165], [CX - 95, CY + 180]], lx: CX - 95, ly: 444, side: "bottom" },
+  { t: "iiot/weather/bmp180/altitude", d: [[CX + 40, CY + 90], [CX + 40, CY + 125], [CX + 95, CY + 165], [CX + 95, CY + 180]], lx: CX + 95, ly: 444, side: "bottom" } ];
+const pathD = (p) => "M " + p.d.map((q) => q.join(" ")).join(" L ");
+function buildTwin() {
+  const s = [];
+  s.push('<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+         '<linearGradient id="chipg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22324f"/><stop offset="1" stop-color="#141f35"/></linearGradient></defs>');
+  s.push(`<circle cx="${CX}" cy="${CY}" r="150" fill="none" stroke="#1e2a42" stroke-dasharray="3 7"/>`);
+  PINS.forEach((p, i) => {
+    const e = p.d[p.d.length - 1];
+    s.push(`<g class="pin" data-i="${i}"><title>${esc(p.t)} - click to open the channel</title>`);
+    s.push(`<path d="${pathD(p)}" fill="none" stroke="transparent" stroke-width="26" stroke-linecap="round"/>`);
+    s.push(`<path id="pin${i}" d="${pathD(p)}" fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`);
+    s.push(`<circle id="ring${i}" cx="${e[0]}" cy="${e[1]}" r="22" fill="none" stroke="#2dd4bf" stroke-width="2" opacity="0"/>`);
+    s.push(`<circle id="sel${i}" cx="${e[0]}" cy="${e[1]}" r="23" fill="none" stroke="#e6edf7" stroke-width="2" stroke-dasharray="4 4" opacity="0"/>`);
+    s.push(`<circle class="nd" id="node${i}" cx="${e[0]}" cy="${e[1]}" r="15" fill="#0e1626" stroke="#2dd4bf" stroke-width="5"/>`);
+    s.push(`<circle id="core${i}" cx="${e[0]}" cy="${e[1]}" r="5" fill="#2dd4bf"/>`);
+    const anchor = p.side === "left" ? "end" : p.side === "right" ? "start" : "middle";
+    const lx = p.side === "left" ? e[0] - 34 : p.side === "right" ? e[0] + 34 : e[0];
+    const y0 = p.side === "top" ? e[1] - 74 : p.side === "bottom" ? e[1] + 36 : e[1] - 26;
+    const prefix = p.t.slice(0, p.t.lastIndexOf("/", p.t.indexOf("/bmp180") > 0 ? p.t.indexOf("/bmp180") : p.t.length) + 1);
+    s.push(`<text class="pl-name" x="${lx}" y="${y0 + 22}" text-anchor="${anchor}" fill="#e6edf7" style="font: 600 17px 'JetBrains Mono', monospace">${esc(p.t.slice(prefix.length))}</text>`);
+    s.push(`<text id="val${i}" x="${lx}" y="${y0 + 42}" text-anchor="${anchor}" fill="#8b98b0" style="font: 500 14px 'JetBrains Mono', monospace">—</text>`);
+    s.push(`</g>`);
+  });
+  s.push(`<g id="chip" filter="url(#glow)"><rect x="${CX - CH / 2}" y="${CY - CH / 2}" width="${CH}" height="${CH}" rx="26" fill="url(#chipg)" stroke="#2dd4bf" stroke-width="2.5" id="chipframe"/></g>`);
+  for (let k = 0; k < 6; k++) {   // chip legs
+    const o = -60 + k * 24;
+    s.push(`<rect x="${CX + o - 3}" y="${CY - CH / 2 - 10}" width="6" height="10" rx="2" fill="#2a3958"/><rect x="${CX + o - 3}" y="${CY + CH / 2}" width="6" height="10" rx="2" fill="#2a3958"/>`);
+    s.push(`<rect x="${CX - CH / 2 - 10}" y="${CY + o - 3}" width="10" height="6" rx="2" fill="#2a3958"/><rect x="${CX + CH / 2}" y="${CY + o - 3}" width="10" height="6" rx="2" fill="#2a3958"/>`);
+  }
+  s.push(`<rect x="${CX - 66}" y="${CY - 52}" width="132" height="104" rx="16" fill="rgba(45,212,191,.12)" stroke="rgba(45,212,191,.5)" id="core"/>`);
+  s.push(`<text x="${CX}" y="${CY - 22}" text-anchor="middle" fill="#a3aec2" style="font: 600 11.5px 'JetBrains Mono', monospace" id="chip-dev">temp</text>`);
+  s.push(`<text x="${CX}" y="${CY + 6}" text-anchor="middle" fill="#e6edf7" style="font: 700 22px 'Space Grotesk', sans-serif" id="chip-val">—</text>`);
+  s.push(`<text x="${CX}" y="${CY + 30}" text-anchor="middle" fill="#2dd4bf" style="font: 700 10px 'Inter', sans-serif; letter-spacing: .06em" id="chip-state">PROTECTED</text>`);
+  s.push(`<rect id="chip-hit" x="${CX - 66}" y="${CY - 52}" width="132" height="104" rx="16" fill="transparent" style="cursor: pointer"><title>Click to show the next channel here</title></rect>`);
+  s.push('<g id="packets"></g>');
+  $("twin").innerHTML = s.join("");
+  document.querySelectorAll("#twin .pin").forEach((g) => g.addEventListener("click", () => { const t = PINS[+g.dataset.i].t; if (!open.includes(t)) setCenter(t); toggleChannel(t); }));
+  $("chip-hit").addEventListener("click", () => { const i = PINS.findIndex((p) => p.t === centerTopic); setCenter(PINS[(i + 1) % PINS.length].t); });
+}
+let STATE = null, chanStatus = {};
+let centerTopic = "iiot/weather/temp";
+try { centerTopic = localStorage.getItem("dtg-center") || centerTopic; } catch (e) {}
+function setCenter(t) { centerTopic = t; try { localStorage.setItem("dtg-center", t); } catch (e) {} if (STATE) updateTwin(STATE); }
+function updateTwin(s) {
+  const chans = Object.fromEntries(s.channels.map((c) => [c.topic, c]));
+  let worst = "normal";
+  const rank = { under_attack: 5, quarantined: 4, investigating: 3, recovering: 2, offline: 1, normal: 0, unprotected: 0 };
+  PINS.forEach((p, i) => {
+    const c = chans[p.t]; const st = c ? c.status : "offline"; chanStatus[i] = st;
+    if (rank[st] > rank[worst]) worst = st;
+    const col = COL[st] || COL.offline;
+    $("pin" + i).setAttribute("stroke", col);
+    $("node" + i).setAttribute("stroke", col); $("core" + i).setAttribute("fill", col);
+    $("ring" + i).setAttribute("stroke", col);
+    $("ring" + i).setAttribute("opacity", st === "under_attack" || st === "quarantined" ? "1" : "0");
+    const v = c && c.value !== null ? `${fmt(c.value)} ${unit(p.t)}` : "—";
+    const val = $("val" + i); val.textContent = v; val.setAttribute("fill", st === "normal" ? "#8b98b0" : col);
+  });
+  const col = COL[worst];
+  $("chipframe").setAttribute("stroke", col);
+  $("core").setAttribute("stroke", col); $("core").setAttribute("fill", col + "1f");
+  const st = $("chip-state");
+  st.textContent = { under_attack: "UNDER ATTACK", quarantined: "ISOLATING", investigating: "ANALYSING", recovering: "RECOVERING", offline: "OFFLINE", normal: "PROTECTED", unprotected: "PROTECTED" }[worst];
+  st.setAttribute("fill", col);
+  const t = chans["iiot/weather/temp"];
+  const cc = chans[centerTopic] || t;
+  const txt = cc && cc.twin !== null ? `${fmt(cc.twin, 1)} ${unit(cc.topic)}` : "—";
+  $("chip-val").textContent = txt;
+  $("chip-val").style.fontSize = txt.length > 9 ? "17px" : txt.length > 7 ? "19px" : "22px";
+  $("chip-dev").textContent = cc ? cc.topic.replace(/^iiot\/weather\//, "") : "";
+}
+/* packets flowing from each sensor terminal into the chip */
+const packets = [];
+function animate(ts) {
+  const g = $("packets");
+  if (g && STATE) {
+    if (!document.body.classList.contains("calm") && Math.random() < 0.18) {
+      const i = Math.floor(Math.random() * PINS.length);
+      if (chanStatus[i] !== "quarantined" && chanStatus[i] !== "offline") packets.push({ i, t0: ts });
+    }
+    let html = "";
+    for (let k = packets.length - 1; k >= 0; k--) {
+      const pk = packets[k]; const f = (ts - pk.t0) / 1400;
+      if (f >= 1) { packets.splice(k, 1); continue; }
+      const path = $("pin" + pk.i); const L = path.getTotalLength(); const pt = path.getPointAtLength(L * (1 - f));
+      const col = COL[chanStatus[pk.i]] || COL.normal;
+      html += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.5" fill="${col}" opacity="${(Math.min(1, f * 4) * Math.min(1, (1 - f) * 4)).toFixed(2)}"/>`;
+    }
+    g.innerHTML = html;
+    PINS.forEach((p, i) => {
+      if ((chanStatus[i] === "under_attack" || chanStatus[i] === "quarantined") && !document.body.classList.contains("calm")) {
+        const r = 22 + 10 * ((ts / 900) % 1);
+        $("ring" + i).setAttribute("r", r.toFixed(1)); $("ring" + i).setAttribute("opacity", (1 - (ts / 900) % 1).toFixed(2));
+      }
+    });
+  }
+  requestAnimationFrame(animate);
+}
+
+/* ---------------------------------------------------------------- panels */
+function header(s) {
+  $("m-device").textContent = `${s.meta.device} · scenario ${s.meta.scenario}`;
+  
+  $("m-agent").textContent = s.agent_ok === null ? "connecting" : s.agent_ok ? "online" : "unreachable";
+  $("d-agent").style.background = s.agent_ok ? "var(--teal)" : s.agent_ok === null ? "var(--amber)" : "var(--red)";
+  $("d-agent").className = "dot" + (s.agent_ok ? " live" : "");
+  const llm = s.llm || {}; const ok = llm.ollama === "reachable" && llm.model_found;
+  $("m-llm").textContent = llm.ollama ? (ok ? llm.configured_model : "rule-based fallback") : "—";
+  $("d-llm").style.background = ok ? "var(--violet)" : llm.ollama ? "var(--amber)" : "var(--gray)";
+  $("m-progress").textContent = `${s.processed.toLocaleString()} / ${s.meta.total.toLocaleString()}${s.finished ? " · done" : ""}`;
+  $("bar").style.width = `${Math.min(100, 100 * s.processed / Math.max(s.meta.total, 1))}%`;
+}
+function incOf(s, id) { return s.incidents.find((i) => i.id === id); }
+const dismissed = new Set();          // alerts the user closed (key = incident + state)
+function banner(s) {
+  const b = $("banner"), wrap = b.parentElement; const order = ["under_attack", "quarantined", "investigating", "recovering"];
+  let hit = null;
+  for (const st of order) { hit = s.channels.find((c) => c.status === st); if (hit) break; }
+  let key, title, sub, chips = "";
+  if (s.agent_ok === false) {
+    key = "offline"; title = "Cloud agent unreachable"; sub = "Every reading is held until the agent answers again (fail-closed).";
+  } else if (hit) {
+    const inc = incOf(s, hit.incident) || {};
+    key = `${hit.incident || hit.topic}:${hit.status}`;
+    title = { under_attack: "Attack detected", quarantined: "Channel isolated by the agent", investigating: "Alert: suspicious readings", recovering: "Channel on probation" }[hit.status] + " — " + esc(nm(hit.topic));
+    sub = `${esc(ATTACK[hit.atype] || hit.atype || "False data injection")} · p(attack) ${hit.p == null ? "—" : (+hit.p).toFixed(2)}${hit.incident ? " · " + esc(hit.incident) : ""}`;
+    const act = inc.action ? ACTION[inc.action] || inc.action : "Readings held";
+    chips = `<span class="chip c-red">Agent action: ${esc(act)}</span>${inc.severity ? `<span class="chip c-red">Severity ${esc(inc.severity)}</span>` : ""}`;
+  }
+  if (!key || dismissed.has(key)) { wrap.style.display = "none"; return; }       // no alert, or closed by the user
+  wrap.style.display = "";
+  if (b._key === key && b._sub === sub) return;
+  b._key = key; b._sub = sub;
+  b.className = "banner attack";
+  b.innerHTML = `<div class="ic">${ICON.alert}</div><div><div class="t">${title}</div><div class="muted">${sub}</div></div>
+    <div class="actions">${chips}<button class="x bclose" aria-label="Dismiss this alert">✕</button></div>`;
+  b.querySelector(".bclose").onclick = () => { dismissed.add(key); wrap.style.display = "none"; };
+}
+function kpis(k) {
+  const items = [["Readings checked", k.checked, "var(--text)"], ["Readings held", k.held, "var(--red)"],
+    ["Active incidents", k.active, "var(--amber)"], ["Resolved", k.resolved, "var(--green)"]];
+  $("kpis").innerHTML = items.map(([l, v, c], i) => `<div class="kpi pw" data-panel="kpi${i}"><button class="hidebtn" data-hide="kpi${i}" aria-label="Hide ${l}">✕</button><div class="l">${l}</div><div class="v" style="color:${(v || 0) > 0 ? c : "var(--text)"}">${(v || 0).toLocaleString()}</div></div>`).join("");
+}
+/* ---------------------------------------------------------------- live agent response */
+const ACTIVE_ST = ["open", "analyzing", "quarantined", "probation", "rejected", "alert_only", "escalated"];
+let focusId = null, focusPinned = false, liveId = null;
+const typed = {};                       // incident id -> explanation already typed (never retype it)
+function pickIncident(s) {
+  const active = s.incidents.filter((i) => ACTIVE_ST.includes(i.status));
+  if (focusPinned && s.incidents.some((i) => i.id === focusId)) return { inc: s.incidents.find((i) => i.id === focusId), active };
+  focusPinned = false;
+  return { inc: active[0] || s.incidents[0] || null, active };
+}
+function stepsOf(inc, notesAll) {
+  const ns = notesAll.filter((n) => n.incident === inc.id);           // newest first
+  const last = (st, f = () => true) => ns.find((n) => n.stage === st && f(n));
+  const first = (st) => [...ns].reverse().find((n) => n.stage === st);
+  const st = inc.status, act = inc.action || "", llm = (inc.source || "").startsWith("ollama");
+  const isolated = act.startsWith("quarantine") && ["quarantined", "probation", "resolved"].includes(st) || !!last("mitigate");
+  const det = first("detect"), saf = last("safety", (n) => n.kind !== "info"), mit = last("mitigate");
+  const ver = last("verify", (n) => /frozen|Recovered|isolated again/.test(n.title)), rec = last("recover");
+  const S = [];
+  S.push({ k: "detect", icon: "alert", title: "Attack detected", time: det && det.time, state: "alarm",
+           detail: det ? det.body : `Suspicious readings on ${inc.topic}` });
+  S.push({ k: "classify", icon: "search", title: "Attack classified", state: inc.attack_type ? "done" : "active",
+           detail: inc.attack_type ? `<span class="chip c-red">${esc(ATTACK[inc.attack_type] || inc.attack_type)}</span>` +
+             (inc.severity ? ` <span class="chip c-amber">Severity ${esc(inc.severity)}</span>` : "") +
+             ` <span class="chip c-gray">${inc.suspicious ?? 0} suspicious of ${inc.readings ?? 0} readings</span>` : "Collecting evidence…", html: true });
+  if (st === "dismissed") {
+    S.push({ k: "dismiss", icon: "check", title: "False alarm dismissed", state: "done", detail: "The readings returned to normal before analysis. Nothing was isolated." });
+    return S;
+  }
+  // order of the agent: rules contain the channel at once, the LLM explains afterwards
+  const bad = ["rejected", "escalated", "escalated_closed"].includes(st);
+  const contained = isolated || ["quarantined", "probation", "resolved"].includes(st);
+  S.push({ k: "safety", icon: "shield", title: bad ? "Safety rules: containment rejected" : contained ? "Safety rules: containment approved" : "Safety rules",
+           time: saf && saf.time, state: bad ? "bad" : contained ? "done" : "active",
+           detail: bad ? (saf ? saf.body : "") : contained ? "Enough evidence, corroborated by the device: contain now, without waiting for the LLM"
+                                                   : "Collecting evidence: a burst on this channel, confirmed by other channels of the device" });
+  if (bad) {
+    S.push({ k: "escalate", icon: "alert", title: "Escalated to a human operator", state: "bad", detail: "The agent did not act on its own. An operator must decide (POST /admin/release)." });
+    return S;
+  }
+  S.push({ k: "action", icon: "lock", title: contained ? `Agent action: ${ACTION[act] || "Quarantine channel"}` : "Agent action", time: mit && mit.time,
+           state: contained ? "act" : "pending",
+           detail: contained ? (mit ? mit.body : `${inc.topic} isolated from the twin`) : "Waiting for the safety rules" });
+  S.push({ k: "analyze", icon: "spark", title: inc.explanation ? (llm ? `LLM explanation · ${inc.source.split(":").slice(1).join(":")}` : "Rule-based explanation (LLM unavailable)") : "LLM explanation",
+           state: inc.explanation ? "done" : contained ? "active" : "pending", llm: inc.explanation || null,
+           time: (last("analyze", (n) => n.kind === "llm") || {}).time,
+           detail: inc.explanation ? (inc.suggested && inc.suggested !== act ? `LLM proposed “${ACTION[inc.suggested] || inc.suggested}” – the safety rules keep “${ACTION[act] || act}”` : "")
+                                   : contained ? `<span class="thinking">The LLM is reading the evidence<i></i><i></i><i></i></span>` : "Starts once the channel is contained",
+           html: !inc.explanation });
+  S.push({ k: "verify", icon: "check", title: "Twin verified", time: ver && ver.time,
+           state: ["probation", "resolved"].includes(st) || ver ? "done" : contained ? "active" : "pending",
+           detail: ver ? ver.body : contained ? "Twin frozen on the last trusted value, watching the channel" : "Twin keeps the last trusted value" });
+  S.push({ k: "recover", icon: "wifi", title: st === "resolved" ? "Recovered and re-synchronised" : st === "probation" ? "Probation: channel released" : "Recover", time: rec && rec.time,
+           state: st === "resolved" ? "done" : st === "probation" ? "active" : "pending",
+           detail: st === "resolved" ? "The channel is clean again and the twin is back in sync." : st === "probation" ? (rec ? rec.body : "Clean readings are being checked before full trust") : "After enough clean readings, with the device calm, the channel is released" });
+  return S;
+}
+const ST_ICON = { done: "check", alarm: "alert", bad: "alert", warn: "bolt", act: "lock" };
+function agentPanel(s) {
+  const box = $("agent");
+  const { inc, active } = pickIncident(s);
+  if (!inc) {
+    if (liveId !== "idle") {
+      liveId = "idle";
+      const duty = [["shield", "Monitor", "Checks every reading before it reaches the twin."], ["alert", "Detect", "XGBoost flags FDI and opens an incident."],
+        ["search", "Classify", "Names the attack: bias offset, replay or stealthy."], ["lock", "Respond", "Isolates the device and rolls back fake readings."],
+        ["spark", "Explain", "The LLM describes each attack."], ["wifi", "Recover", "Releases the device after clean readings."]];
+      box.innerHTML = `<div class="idle"><div class="radar"></div><div style="font-size:17px; font-weight:600">Monitoring all channels</div><div class="muted" style="font-size:14px">No attack right now. The agent is watching every reading.</div></div>` +
+        duty.map(([ic, t, b]) => `<div class="vstep st-idle"><div class="dotc">${ICON[ic]}</div><div><div class="tt">${t}</div><div class="dd">${b}</div></div></div>`).join("");
+    }
+    return;
+  }
+  if (liveId !== inc.id) {                                   // new incident in focus: build it, steps appear one after the other
+    liveId = inc.id;
+    box.innerHTML = `<div class="ihead"><div class="ialarm" id="ia"></div><div style="min-width:0"><div class="iid"><span class="mono">${esc(inc.id)}</span> <span class="chip" id="ist"></span></div>
+      <div class="itopic mono">${esc(inc.topic.startsWith("iiot/") ? inc.topic : "iiot/" + inc.topic)}</div></div><div class="others" id="others"></div></div><div id="vsteps"></div>`;
+    box._steps = {};
+  }
+  const st = $("ist"); st.className = "chip " + (INC_CHIP[inc.status] || "c-gray"); st.textContent = inc.status.replace(/_/g, " ");
+  $("ia").className = "ialarm " + (["open", "analyzing"].includes(inc.status) ? "on" : inc.status === "resolved" ? "ok" : "");
+  $("ia").innerHTML = ICON[["open", "analyzing"].includes(inc.status) ? "alert" : inc.status === "resolved" ? "check" : "lock"];
+  $("others").innerHTML = active.filter((i) => i.id !== inc.id).slice(0, 3).map((i) => `<button class="x oth" data-id="${esc(i.id)}">${esc(i.id)}</button>`).join("") +
+    (focusPinned ? `<button class="x oth" data-id="">Back to live</button>` : "");
+  $("others").querySelectorAll(".oth").forEach((b) => b.onclick = () => { focusId = b.dataset.id || null; focusPinned = !!b.dataset.id; agentPanel(STATE); });
+  $("agent-sub").textContent = focusPinned ? `viewing ${inc.id}` : "live: what the agent is doing now";
+  const list = $("vsteps"); let delay = 0, scrollTo_ = null;
+  stepsOf(inc, s.notes).forEach((x) => {
+    let el = box._steps[x.k];
+    if (!el) {
+      el = document.createElement("div"); el.innerHTML = `<div class="dotc"></div><div style="min-width:0"><div class="tt"><span class="ttx"></span><span class="tm"></span></div><div class="dd"></div><div class="llmtxt" style="display:none"></div></div>`;
+      list.appendChild(el); box._steps[x.k] = el; el._state = "";
+    }
+    if (el._state !== x.state) {                             // state changed -> animate this step (staggered when many change at once)
+      el.className = `vstep st-${x.state}` + (x.state !== "pending" ? " enter" : "");
+      el.style.animationDelay = `${delay}ms`; if (x.state !== "pending") delay += 260;
+      el.querySelector(".dotc").innerHTML = ICON[ST_ICON[x.state] || x.icon];
+      el._state = x.state;
+      if (x.state !== "pending") scrollTo_ = el;
+    }
+    el.querySelector(".ttx").textContent = x.title;
+    el.querySelector(".tm").textContent = x.time || "";
+    const dd = el.querySelector(".dd");
+    if (x.html) { if (dd._h !== x.detail) { dd.innerHTML = x.detail; dd._h = x.detail; } } else dd.textContent = x.detail || "";
+    dd.style.display = x.detail ? "" : "none";
+    const lt = el.querySelector(".llmtxt");
+    if (x.llm) {
+      lt.style.display = "";
+      if (typed[inc.id] === x.llm) { if (!lt._typing) lt.textContent = x.llm; }
+      else if (lt._full !== x.llm) {                         // type the explanation once, like the LLM is writing it
+        lt._full = x.llm; lt._typing = true; let i = 0; clearInterval(lt._t);
+        lt._t = setInterval(() => { i = Math.min(x.llm.length, i + 3); lt.innerHTML = esc(x.llm.slice(0, i)) + (i < x.llm.length ? '<span class="caret"></span>' : "");
+          if (i >= x.llm.length) { clearInterval(lt._t); lt._typing = false; typed[inc.id] = x.llm; } }, 22);
+      }
+    } else lt.style.display = "none";
+  });
+  if (scrollTo_) {                                           // keep the newest step in view
+    const el = scrollTo_;
+    setTimeout(() => box.scrollTo({ top: Math.max(0, el.offsetTop + el.offsetHeight - box.clientHeight + 20), behavior: "smooth" }), 400);
+  }
+}
+const cards = {}; let open = [];
+const prevStatus = {};
+function toggleChannel(t) {
+  if (open.includes(t)) { open = open.filter((x) => x !== t); }
+  else { open.push(t); }
+  renderCards();
+}
+function openAll() { open = PINS.map((p) => p.t); renderCards(); }
+function closeAll() { open = []; renderCards(); }
+function renderCards() {
+  Object.keys(cards).forEach((t) => { if (!open.includes(t)) { cards[t].remove(); delete cards[t]; } });
+  $("hint").style.display = open.length ? "none" : "";
+  PINS.forEach((p, i) => $("sel" + i).setAttribute("opacity", open.includes(p.t) ? "1" : "0"));
+  if (STATE) STATE.channels.filter((c) => open.includes(c.topic)).forEach(channelCard);
+  const want = open.filter((t) => cards[t]).map((t) => cards[t]);
+  const have = [...$("channels").querySelectorAll(".ch")];
+  if (want.some((el, i) => have[i] !== el)) want.forEach((el) => $("channels").appendChild(el));   // keep the click order
+}
+function autoOpen(s) {      // a channel that just came under attack opens by itself
+  s.channels.forEach((c) => {
+    if (c.status === "under_attack" && prevStatus[c.topic] && prevStatus[c.topic] !== "under_attack" && !open.includes(c.topic)) {
+      open.push(c.topic);
+    }
+    prevStatus[c.topic] = c.status;
+  });
+}
+function channelCard(c) {
+  let el = cards[c.topic];
+  if (!el) {
+    el = document.createElement("div");
+    el.innerHTML = `<div class="row"><div><div class="name"></div><div class="topic"></div></div><span class="chip" style="margin-left:auto"></span><button class="x" aria-label="Close channel">✕</button></div>
+      <div class="vals"><div>Received<b class="v-r"></b></div><div>Twin holds<b class="v-t"></b></div><div>p(attack)<b class="v-p"></b></div></div>
+      <div class="legend" style="margin:0 0 6px; font-size:12.5px"><span><i style="background:var(--teal)"></i>Twin</span><span><i style="background:var(--red)"></i>Attacked reading</span><span><i style="background:var(--amber); border-radius:2px"></i>Held by the agent</span></div><canvas></canvas>
+      <div class="row" style="margin-top:8px; font-size:13px" ><span class="muted v-h"></span><span class="muted v-a" style="margin-left:auto"></span></div>`;
+    $("channels").appendChild(el); cards[c.topic] = el;
+    el.querySelector(".name").textContent = c.topic; el.querySelector(".topic").textContent = `${nm(c.topic)} · ${unit(c.topic) || "value"}`;
+    el.querySelector(".x").onclick = () => toggleChannel(c.topic);
+  }
+  el.className = "ch s-" + c.status;
+  const chip = el.querySelector(".chip"); chip.className = "chip " + (STATUS_CHIP[c.status] || "c-gray");
+  chip.textContent = STATUS_TXT[c.status] || c.status;
+  el.querySelector(".v-r").textContent = c.value === null ? "—" : fmt(c.value);
+  el.querySelector(".v-r").style.color = c.status === "under_attack" ? "var(--red)" : "";
+  el.querySelector(".v-t").textContent = c.twin === null ? "—" : fmt(c.twin);
+  el.querySelector(".v-p").textContent = c.p == null ? "—" : (+c.p).toFixed(2);
+  el.querySelector(".v-h").textContent = `${c.held.toLocaleString()} held of ${c.received.toLocaleString()}`;
+  el.querySelector(".v-a").textContent = c.incident ? `${c.atype ? (ATTACK[c.atype] || c.atype) + " · " : ""}${c.incident}` : "";
+  el.querySelector(".v-a").style.color = c.incident ? (COL[c.status] || "") : "";
+  spark(el.querySelector("canvas"), c.points);
+}
+function spark(cv, pts) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  if (!pts || pts.length < 2) return;
+  const vs = []; pts.forEach((p) => [1, 2, 3].forEach((k) => p[k] !== null && vs.push(p[k])));
+  let lo = Math.min(...vs), hi = Math.max(...vs); if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * .15; lo -= pad; hi += pad;
+  if (cv._lo !== undefined) {
+    lo = lo < cv._lo ? lo : cv._lo + (lo - cv._lo) * 0.04;
+    hi = hi > cv._hi ? hi : cv._hi + (hi - cv._hi) * 0.04;
+  }
+  cv._lo = lo; cv._hi = hi;
+  const n = pts.length, X = (i) => i / (n - 1) * (w - 2) + 1, Y = (v) => h - 3 - (v - lo) / (hi - lo) * (h - 6);
+  g.fillStyle = "rgba(245,165,36,.13)"; for (let i = 0; i < n; i++) if (pts[i][4]) g.fillRect(X(i) - .5, 0, Math.max(1, w / n), h);
+  const line = (k, col, dash, wdt) => { g.strokeStyle = col; g.lineWidth = wdt; g.setLineDash(dash); g.beginPath(); let on = false;
+    for (let i = 0; i < n; i++) { const v = pts[i][k]; if (v === null) { on = false; continue; } on ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); on = true; } g.stroke(); g.setLineDash([]); };
+  line(3, "rgba(139,152,176,.8)", [3, 3], 1.2);
+  line(2, "#2dd4bf", [], 1.8);
+  g.fillStyle = "#f25f6b"; for (let i = 0; i < n; i++) if (pts[i][5] && pts[i][1] !== null) g.fillRect(X(i) - 1, Y(pts[i][1]) - 1, 2.5, 2.5);
+}
+function notes(list) {
+  $("notes").innerHTML = list.length ? list.slice(0, 120).map((n) => `<div class="ev k-${esc(n.kind)}"><div class="ico">${ICON[NOTE_ICON[n.kind] || "info"]}</div>
+    <div><div class="ttl">${esc(n.title)}<span>${esc(n.time)}${n.incident ? " · " + esc(n.incident) : ""}</span></div>
+    ${n.body ? `<div class="bd">${esc(n.body)}</div>` : ""}
+    ${Object.keys(n.fields || {}).length ? `<div class="facts">${Object.entries(n.fields).map(([k, v]) => `<span class="chip c-violet">${esc(k)}: ${esc(v)}</span>`).join("")}</div>` : ""}</div></div>`).join("")
+    : `<div class="empty">The agent's steps appear here: detection, LLM analysis, safety decisions and actions on the twin.</div>`;
+}
+function incidents(rows) {
+  $("incidents").innerHTML = rows.length ? rows.map((r) => `<tr><td class="mono"><b>${esc(r.id)}</b></td><td>${esc(nm("iiot/" + r.topic.replace(/^iiot\//, "")))}</td>
+    <td><span class="chip ${INC_CHIP[r.status] || "c-gray"}">${esc(r.status.replace("_", " "))}</span></td><td>${esc(ATTACK[r.attack_type] || r.attack_type || "—")}</td>
+    <td>${esc(r.severity || "—")}</td><td>${esc(ACTION[r.action] || r.action || "—")}${r.suggested && r.suggested !== r.action ? `<div class="muted" style="font-size:11px">LLM: ${esc(ACTION[r.suggested] || r.suggested)}</div>` : ""}</td>
+    <td class="mono">${r.suspicious ?? "—"} / ${r.readings ?? "—"}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No incidents yet.</td></tr>`;
+}
+/* ---------------------------------------------------------------- toasts */
+const seenAlerts = new Set(), seenCrit = new Set(); let primed = false;
+/* ---------------------------------------------------------------- sound alarms */
+let soundOn = false, actx = null;
+try { soundOn = localStorage.getItem("dtg-sound") === "1"; } catch (e) {}
+const TONES = {   // [frequency Hz, length s, start s]
+  attack:   { wave: "square",   notes: [[880, .16, 0], [660, .16, .2], [880, .16, .4], [660, .16, .6]] },
+  action:   { wave: "triangle", notes: [[523, .12, 0], [784, .22, .14]] },
+  escalate: { wave: "sawtooth", notes: [[392, .35, 0], [392, .35, .5]] },
+  recover:  { wave: "sine",     notes: [[523, .12, 0], [659, .12, .13], [784, .3, .26]] } };
+function play(kind) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = TONES[kind], now = actx.currentTime;
+    t.notes.forEach(([f, d, at]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = t.wave; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + at); g.gain.exponentialRampToValueAtTime(0.18, now + at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + at + d);
+      o.connect(g).connect(actx.destination); o.start(now + at); o.stop(now + at + d + 0.05);
+    });
+  } catch (e) {}
+}
+function toast(cls, title, body) {
+  const el = document.createElement("div"); el.className = "toast " + cls;
+  el.innerHTML = `<div class="t">${cls === "green" ? ICON.check : ICON.alert}${esc(title)}</div><div class="b">${esc(body)}</div>`;
+  $("toasts").prepend(el); setTimeout(() => el.remove(), 7000);
+  while ($("toasts").children.length > 4) $("toasts").lastChild.remove();
+}
+function toasts(s) {
+  for (const a of s.alerts) {
+    if (seenAlerts.has(a.id)) continue; seenAlerts.add(a.id);
+    if (primed) play("attack");
+    if (primed) toast("", `Attack detected · ${a.id}`, `${nm(a.topic)} · ${ATTACK[a.attack_type] || a.attack_type || "FDI"} · p ${a.p == null ? "—" : (+a.p).toFixed(2)}`);
+  }
+  for (const n of s.notes) {
+    const key = n.seq; if (seenCrit.has(key)) continue; seenCrit.add(key);
+    if (!primed) continue;
+    if (n.stage === "mitigate") play("action");
+    else if (n.stage === "escalate") play("escalate");
+    else if (n.title === "Recovered and re-synchronised") play("recover");
+    if (n.stage === "mitigate") toast("amber", `Agent action · ${n.incident || ""}`, n.body || n.title);
+    else if (n.stage === "escalate") toast("", `Escalated to a human · ${n.incident || ""}`, n.body || n.title);
+    else if (n.title === "Recovered and re-synchronised") toast("green", `Recovered · ${n.incident || ""}`, "Twin back in sync with trusted readings.");
+  }
+  primed = true;
+}
+
+/* ---------------------------------------------------------------- loop */
+
+
+/* ---------------------------------------------------------------- list of every incident (INC-xxxx = incident number) */
+function incidentList(s) {
+  $("inc-count").textContent = s.incidents.length;
+  if ($("inc-menu").hidden) return;
+  const cur = focusPinned ? focusId : null;
+  $("inc-list").innerHTML = s.incidents.length ? s.incidents.map((i) => `<button class="incrow${i.id === cur ? " sel" : ""}" data-id="${esc(i.id)}">
+      <span class="mono">${esc(i.id)}</span>
+      <span class="muted">${esc(i.topic.replace(/^(iiot\/)?weather\//, ""))} · ${esc(ATTACK[i.attack_type] || i.attack_type || "—")}</span>
+      <span class="chip ${INC_CHIP[i.status] || "c-gray"}">${esc(i.status.replace(/_/g, " "))}</span></button>`).join("")
+    : `<div class="empty" style="padding:10px">No incidents yet.</div>`;
+}
+document.addEventListener("click", (e) => {
+  const m = $("inc-menu");
+  if (e.target.closest("#inc-btn")) { m.hidden = !m.hidden; $("inc-btn").setAttribute("aria-expanded", String(!m.hidden)); if (STATE) incidentList(STATE); return; }
+  const row = e.target.closest(".incrow");
+  if (row) { focusId = row.dataset.id; focusPinned = true; m.hidden = true; if (STATE) agentPanel(STATE); return; }
+  if (!e.target.closest("#inc-menu")) m.hidden = true;
+});
+/* ---------------------------------------------------------------- layout: hide / show any box */
+const PANELS = [["banner", "Alert banner"], ["kpi0", "Readings checked"], ["kpi1", "Readings held"], ["kpi2", "Active incidents"], ["kpi3", "Resolved"],
+                ["twin", "Digital twin"], ["agent", "Agent response"], ["channels", "Sensor channels"]];
+let hidden = new Set();
+try { hidden = new Set(JSON.parse(localStorage.getItem("dtg-hidden") || "[]")); } catch (e) {}
+function saveHidden() { try { localStorage.setItem("dtg-hidden", JSON.stringify([...hidden])); } catch (e) {} }
+function applyHidden() {
+  let css = [...hidden].map((id) => `[data-panel="${id}"]{display:none !important}`).join("");
+  if ([0, 1, 2, 3].every((i) => hidden.has("kpi" + i))) css += `#kpis{display:none !important}`;
+  $("hidecss").textContent = css;
+  const both = !hidden.has("twin") && !hidden.has("agent");
+  $("main").style.gridTemplateColumns = both ? "" : "1fr";
+  $("main").style.display = hidden.has("twin") && hidden.has("agent") ? "none" : "";
+  document.querySelector(".agentp").classList.toggle("solo", hidden.has("twin"));
+  $("layout-list").innerHTML = PANELS.map(([id, name]) => `<label><input type="checkbox" data-id="${id}" ${hidden.has(id) ? "" : "checked"}>${name}</label>`).join("");
+}
+function setHidden(id, hide) { hide ? hidden.add(id) : hidden.delete(id); saveHidden(); applyHidden(); }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".hidebtn"); if (b) { setHidden(b.dataset.hide, true); return; }
+  const m = $("layout-menu");
+  if (e.target.closest("#layout-btn")) { m.hidden = !m.hidden; $("layout-btn").setAttribute("aria-expanded", String(!m.hidden)); return; }
+  if (!e.target.closest("#layout-menu")) { m.hidden = true; $("layout-btn").setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("change", (e) => { if (e.target.matches("#layout-list input")) setHidden(e.target.dataset.id, !e.target.checked); });
+
+document.head.insertAdjacentHTML("beforeend", '<style id="hidecss"></style>');
+function prefs() {
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const paint = () => {
+    $("sound-btn").setAttribute("aria-pressed", String(soundOn)); $("sound-btn").querySelector("span").textContent = soundOn ? "Sound on" : "Sound off";
+    const calm = document.body.classList.contains("calm");
+    $("calm-btn").setAttribute("aria-pressed", String(calm));
+    $("theme-btn").querySelector("span").textContent = document.body.classList.contains("light") ? "Dark" : "Light";
+  };
+  if (get("dtg-calm") === "1") document.body.classList.add("calm");
+  if (get("dtg-theme") === "light") document.body.classList.add("light");
+  $("sound-btn").onclick = () => { soundOn = !soundOn; put("dtg-sound", soundOn ? "1" : "0"); if (soundOn) play("action"); paint(); };
+  $("calm-btn").onclick = () => { put("dtg-calm", document.body.classList.toggle("calm") ? "1" : "0"); paint(); };
+  $("theme-btn").onclick = () => { put("dtg-theme", document.body.classList.toggle("light") ? "light" : "dark");
+    Object.values(cards).forEach((c) => { const cv = c.querySelector("canvas"); if (cv) cv._lo = undefined; }); paint(); };
+  document.addEventListener("click", () => { if (soundOn && actx && actx.state === "suspended") actx.resume(); });
+  paint();
+}
+prefs();
+$("layout-reset").onclick = () => { hidden.clear(); saveHidden(); applyHidden(); };
+applyHidden();
+buildTwin(); requestAnimationFrame(animate);
+$("open-all").onclick = openAll; $("close-all").onclick = closeAll;
+let fails = 0;
+async function tick() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+    const s = await r.json(); STATE = s; fails = 0;
+    header(s); banner(s); kpis(s.kpi); updateTwin(s); agentPanel(s); incidentList(s); autoOpen(s); renderCards(); toasts(s);
+  } catch (e) {
+    if (++fails === 3) { $("banner").className = "banner offline"; $("banner").innerHTML = `<div class="ic">${ICON.wifi}</div><div><div class="t">Dashboard server not reachable</div><div class="muted">Is digital_twin.py still running? (${esc(e.message)})</div></div>`; }
+  }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body>
+</html>

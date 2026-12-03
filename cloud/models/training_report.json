@@ -1,0 +1,145 @@
+{
+ "data": "attacked_weather_campaigns.json",
+ "channels": [
+  "ard-w-01 iiot/weather/analogtemp",
+  "ard-w-01 iiot/weather/bmp180/altitude",
+  "ard-w-01 iiot/weather/bmp180/pressure",
+  "ard-w-01 iiot/weather/bmp180/temp",
+  "ard-w-01 iiot/weather/humidity",
+  "ard-w-01 iiot/weather/lineartemp",
+  "ard-w-01 iiot/weather/temp"
+ ],
+ "threshold": 0.7,
+ "label_counts": {
+  "normal": 218146,
+  "stealthy_fdi": 11438,
+  "bias_offset": 31038,
+  "replay": 15171
+ },
+ "heldout_noref": {
+  "readings": 68873,
+  "attack_readings": 14796,
+  "detection": {
+   "precision": 0.8757,
+   "recall": 0.923,
+   "false_alarm_rate": 0.03586,
+   "tp": 13656,
+   "fp": 1939,
+   "fn": 1140,
+   "tn": 52138
+  },
+  "per_class": {
+   "normal": {
+    "n": 54077,
+    "precision": 0.9786,
+    "recall": 0.9641,
+    "f1": 0.9713
+   },
+   "bias_offset": {
+    "n": 7126,
+    "precision": 0.9952,
+    "recall": 0.9898,
+    "f1": 0.9925
+   },
+   "replay": {
+    "n": 2685,
+    "precision": 0.7002,
+    "recall": 0.975,
+    "f1": 0.8151
+   },
+   "stealthy_fdi": {
+    "n": 4985,
+    "precision": 0.8285,
+    "recall": 0.7926,
+    "f1": 0.8101
+   }
+  },
+  "false_alarm_outside_campaigns": 0.00809,
+  "campaigns": {
+   "C004": {
+    "type": "stealthy_fdi",
+    "attack_readings": 4985,
+    "flagged": 3955,
+    "detected": true
+   },
+   "C006": {
+    "type": "replay",
+    "attack_readings": 2685,
+    "flagged": 2618,
+    "detected": true
+   },
+   "C009": {
+    "type": "bias_offset",
+    "attack_readings": 7126,
+    "flagged": 7083,
+    "detected": true
+   }
+  }
+ },
+ "heldout_ref": {
+  "readings": 68873,
+  "attack_readings": 14796,
+  "detection": {
+   "precision": 1.0,
+   "recall": 0.9995,
+   "false_alarm_rate": 0.0,
+   "tp": 14789,
+   "fp": 0,
+   "fn": 7,
+   "tn": 54077
+  },
+  "per_class": {
+   "normal": {
+    "n": 54077,
+    "precision": 0.9999,
+    "recall": 1.0,
+    "f1": 0.9999
+   },
+   "bias_offset": {
+    "n": 7126,
+    "precision": 1.0,
+    "recall": 0.9997,
+    "f1": 0.9999
+   },
+   "replay": {
+    "n": 2685,
+    "precision": 0.8068,
+    "recall": 1.0,
+    "f1": 0.8931
+   },
+   "stealthy_fdi": {
+    "n": 4985,
+    "precision": 1.0,
+    "recall": 0.87,
+    "f1": 0.9305
+   }
+  },
+  "false_alarm_outside_campaigns": 0.0,
+  "campaigns": {
+   "C004": {
+    "type": "stealthy_fdi",
+    "attack_readings": 4985,
+    "flagged": 4978,
+    "detected": true
+   },
+   "C006": {
+    "type": "replay",
+    "attack_readings": 2685,
+    "flagged": 2685,
+    "detected": true
+   },
+   "C009": {
+    "type": "bias_offset",
+    "attack_readings": 7126,
+    "flagged": 7126,
+    "detected": true
+   }
+  }
+ },
+ "heldout_campaigns": [
+  "C009",
+  "C006",
+  "C004"
+ ],
+ "eval_cutoff_ts": 1757452900.1154
+}

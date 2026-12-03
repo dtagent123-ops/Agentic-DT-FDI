@@ -1,0 +1,502 @@
+[
+ {
+  "campaign_id": "C001",
+  "device": "ard-w-01",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T16:26:24.386949Z",
+  "end": "2025-09-09T16:31:54.399855Z",
+  "minutes": 5.5,
+  "replay_delay_min": null,
+  "messages": 2107
+ },
+ {
+  "campaign_id": "C002",
+  "device": "ard-w-01",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T17:59:02.875138Z",
+  "end": "2025-09-09T18:20:14.191686Z",
+  "minutes": 21.2,
+  "replay_delay_min": null,
+  "messages": 8113
+ },
+ {
+  "campaign_id": "C003",
+  "device": "ard-w-01",
+  "attack_type": "replay",
+  "start": "2025-09-09T20:18:05.147353Z",
+  "end": "2025-09-09T20:30:39.388606Z",
+  "minutes": 12.6,
+  "replay_delay_min": 49.0,
+  "messages": 4816
+ },
+ {
+  "campaign_id": "C004",
+  "device": "ard-w-01",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T22:17:00.530994Z",
+  "end": "2025-09-09T22:34:22.754697Z",
+  "minutes": 17.4,
+  "replay_delay_min": null,
+  "messages": 6656
+ },
+ {
+  "campaign_id": "C005",
+  "device": "ard-w-01",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T23:35:44.248243Z",
+  "end": "2025-09-09T23:59:28.233748Z",
+  "minutes": 23.7,
+  "replay_delay_min": null,
+  "messages": 9086
+ },
+ {
+  "campaign_id": "C006",
+  "device": "ard-w-01",
+  "attack_type": "replay",
+  "start": "2025-09-10T01:00:53.389953Z",
+  "end": "2025-09-10T01:10:06.569365Z",
+  "minutes": 9.2,
+  "replay_delay_min": 66.4,
+  "messages": 3535
+ },
+ {
+  "campaign_id": "C007",
+  "device": "ard-w-02",
+  "attack_type": "replay",
+  "start": "2025-09-09T16:28:19.672390Z",
+  "end": "2025-09-09T16:41:14.430671Z",
+  "minutes": 12.9,
+  "replay_delay_min": 27.6,
+  "messages": 772
+ },
+ {
+  "campaign_id": "C008",
+  "device": "ard-w-02",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T17:32:24.656205Z",
+  "end": "2025-09-09T17:52:18.642983Z",
+  "minutes": 19.9,
+  "replay_delay_min": null,
+  "messages": 1190
+ },
+ {
+  "campaign_id": "C009",
+  "device": "ard-w-02",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T19:06:35.125355Z",
+  "end": "2025-09-09T19:23:15.364864Z",
+  "minutes": 16.7,
+  "replay_delay_min": null,
+  "messages": 998
+ },
+ {
+  "campaign_id": "C010",
+  "device": "ard-w-02",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T20:14:19.357240Z",
+  "end": "2025-09-09T20:29:11.576241Z",
+  "minutes": 14.9,
+  "replay_delay_min": null,
+  "messages": 889
+ },
+ {
+  "campaign_id": "C011",
+  "device": "ard-w-02",
+  "attack_type": "replay",
+  "start": "2025-09-09T22:03:37.886066Z",
+  "end": "2025-09-09T22:20:33.576903Z",
+  "minutes": 16.9,
+  "replay_delay_min": 43.1,
+  "messages": 1012
+ },
+ {
+  "campaign_id": "C012",
+  "device": "ard-w-02",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T23:48:13.841359Z",
+  "end": "2025-09-10T00:02:35.501225Z",
+  "minutes": 14.4,
+  "replay_delay_min": null,
+  "messages": 859
+ },
+ {
+  "campaign_id": "C013",
+  "device": "ard-w-02",
+  "attack_type": "replay",
+  "start": "2025-09-10T01:51:27.243795Z",
+  "end": "2025-09-10T01:56:41.021022Z",
+  "minutes": 5.2,
+  "replay_delay_min": 50.8,
+  "messages": 312
+ },
+ {
+  "campaign_id": "C014",
+  "device": "ard-w-03",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T16:26:35.438950Z",
+  "end": "2025-09-09T16:33:49.301558Z",
+  "minutes": 7.2,
+  "replay_delay_min": null,
+  "messages": 864
+ },
+ {
+  "campaign_id": "C015",
+  "device": "ard-w-03",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T18:14:46.720114Z",
+  "end": "2025-09-09T18:29:55.938123Z",
+  "minutes": 15.2,
+  "replay_delay_min": null,
+  "messages": 1810
+ },
+ {
+  "campaign_id": "C016",
+  "device": "ard-w-03",
+  "attack_type": "replay",
+  "start": "2025-09-09T19:39:50.724616Z",
+  "end": "2025-09-09T19:48:04.583458Z",
+  "minutes": 8.2,
+  "replay_delay_min": 66.0,
+  "messages": 984
+ },
+ {
+  "campaign_id": "C017",
+  "device": "ard-w-03",
+  "attack_type": "replay",
+  "start": "2025-09-09T21:41:52.267045Z",
+  "end": "2025-09-09T22:05:14.459239Z",
+  "minutes": 23.4,
+  "replay_delay_min": 55.2,
+  "messages": 2792
+ },
+ {
+  "campaign_id": "C018",
+  "device": "ard-w-03",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T22:54:11.424320Z",
+  "end": "2025-09-09T23:06:27.001241Z",
+  "minutes": 12.3,
+  "replay_delay_min": null,
+  "messages": 1464
+ },
+ {
+  "campaign_id": "C019",
+  "device": "ard-w-03",
+  "attack_type": "bias_offset",
+  "start": "2025-09-10T01:02:12.358578Z",
+  "end": "2025-09-10T01:08:55.142721Z",
+  "minutes": 6.7,
+  "replay_delay_min": null,
+  "messages": 802
+ },
+ {
+  "campaign_id": "C020",
+  "device": "ard-w-05",
+  "attack_type": "replay",
+  "start": "2025-09-09T16:15:39.099873Z",
+  "end": "2025-09-09T16:25:57.167828Z",
+  "minutes": 10.3,
+  "replay_delay_min": 68.5,
+  "messages": 62
+ },
+ {
+  "campaign_id": "C021",
+  "device": "ard-w-05",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T18:20:15.952594Z",
+  "end": "2025-09-09T18:40:22.270830Z",
+  "minutes": 20.1,
+  "replay_delay_min": null,
+  "messages": 120
+ },
+ {
+  "campaign_id": "C022",
+  "device": "ard-w-05",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T19:52:17.433870Z",
+  "end": "2025-09-09T20:10:43.458222Z",
+  "minutes": 18.4,
+  "replay_delay_min": null,
+  "messages": 110
+ },
+ {
+  "campaign_id": "C023",
+  "device": "ard-w-05",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T21:26:50.591700Z",
+  "end": "2025-09-09T21:36:48.078437Z",
+  "minutes": 10.0,
+  "replay_delay_min": null,
+  "messages": 60
+ },
+ {
+  "campaign_id": "C024",
+  "device": "ard-w-05",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T23:03:52.590986Z",
+  "end": "2025-09-09T23:09:01.219993Z",
+  "minutes": 5.1,
+  "replay_delay_min": null,
+  "messages": 31
+ },
+ {
+  "campaign_id": "C025",
+  "device": "ard-w-05",
+  "attack_type": "replay",
+  "start": "2025-09-10T01:01:27.236055Z",
+  "end": "2025-09-10T01:23:38.798535Z",
+  "minutes": 22.2,
+  "replay_delay_min": 31.1,
+  "messages": 133
+ },
+ {
+  "campaign_id": "C026",
+  "device": "ard-w-07",
+  "attack_type": "replay",
+  "start": "2025-09-09T15:35:23.019013Z",
+  "end": "2025-09-09T15:43:01.793231Z",
+  "minutes": 7.6,
+  "replay_delay_min": 31.6,
+  "messages": 912
+ },
+ {
+  "campaign_id": "C027",
+  "device": "ard-w-07",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T17:00:52.063358Z",
+  "end": "2025-09-09T17:14:00.535311Z",
+  "minutes": 13.1,
+  "replay_delay_min": null,
+  "messages": 1568
+ },
+ {
+  "campaign_id": "C028",
+  "device": "ard-w-07",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T18:26:53.826236Z",
+  "end": "2025-09-09T18:49:10.430335Z",
+  "minutes": 22.3,
+  "replay_delay_min": null,
+  "messages": 2658
+ },
+ {
+  "campaign_id": "C029",
+  "device": "ard-w-07",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T20:27:25.855559Z",
+  "end": "2025-09-09T20:48:26.566572Z",
+  "minutes": 21.0,
+  "replay_delay_min": null,
+  "messages": 2508
+ },
+ {
+  "campaign_id": "C030",
+  "device": "ard-w-07",
+  "attack_type": "replay",
+  "start": "2025-09-09T22:05:27.181300Z",
+  "end": "2025-09-09T22:27:56.564445Z",
+  "minutes": 22.5,
+  "replay_delay_min": 31.6,
+  "messages": 2686
+ },
+ {
+  "campaign_id": "C031",
+  "device": "ard-w-07",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-10T00:12:35.071220Z",
+  "end": "2025-09-10T00:34:42.231491Z",
+  "minutes": 22.1,
+  "replay_delay_min": null,
+  "messages": 2642
+ },
+ {
+  "campaign_id": "C032",
+  "device": "ard-w-08",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T15:29:37.953996Z",
+  "end": "2025-09-09T15:44:20.723347Z",
+  "minutes": 14.7,
+  "replay_delay_min": null,
+  "messages": 880
+ },
+ {
+  "campaign_id": "C033",
+  "device": "ard-w-08",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T16:55:34.747783Z",
+  "end": "2025-09-09T17:19:06.569471Z",
+  "minutes": 23.5,
+  "replay_delay_min": null,
+  "messages": 1407
+ },
+ {
+  "campaign_id": "C034",
+  "device": "ard-w-08",
+  "attack_type": "replay",
+  "start": "2025-09-09T18:54:50.208689Z",
+  "end": "2025-09-09T19:14:26.815070Z",
+  "minutes": 19.6,
+  "replay_delay_min": 67.7,
+  "messages": 1172
+ },
+ {
+  "campaign_id": "C035",
+  "device": "ard-w-08",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T20:47:23.797367Z",
+  "end": "2025-09-09T21:02:07.803061Z",
+  "minutes": 14.7,
+  "replay_delay_min": null,
+  "messages": 881
+ },
+ {
+  "campaign_id": "C036",
+  "device": "ard-w-08",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T22:40:59.341519Z",
+  "end": "2025-09-09T22:47:12.490605Z",
+  "minutes": 6.2,
+  "replay_delay_min": null,
+  "messages": 371
+ },
+ {
+  "campaign_id": "C037",
+  "device": "ard-w-08",
+  "attack_type": "replay",
+  "start": "2025-09-10T00:13:56.543058Z",
+  "end": "2025-09-10T00:28:59.963518Z",
+  "minutes": 15.1,
+  "replay_delay_min": 67.0,
+  "messages": 901
+ },
+ {
+  "campaign_id": "C038",
+  "device": "ard-w-08",
+  "attack_type": "bias_offset",
+  "start": "2025-09-10T01:21:35.640612Z",
+  "end": "2025-09-10T01:45:48.575296Z",
+  "minutes": 24.2,
+  "replay_delay_min": null,
+  "messages": 1448
+ },
+ {
+  "campaign_id": "C039",
+  "device": "ard-w-12",
+  "attack_type": "replay",
+  "start": "2025-09-09T17:02:40.006116Z",
+  "end": "2025-09-09T17:19:03.616608Z",
+  "minutes": 16.4,
+  "replay_delay_min": 55.5,
+  "messages": 963
+ },
+ {
+  "campaign_id": "C040",
+  "device": "ard-w-12",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T18:32:35.896202Z",
+  "end": "2025-09-09T18:49:16.302949Z",
+  "minutes": 16.7,
+  "replay_delay_min": null,
+  "messages": 979
+ },
+ {
+  "campaign_id": "C041",
+  "device": "ard-w-12",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T19:45:36.747106Z",
+  "end": "2025-09-09T20:04:56.177267Z",
+  "minutes": 19.3,
+  "replay_delay_min": null,
+  "messages": 1135
+ },
+ {
+  "campaign_id": "C042",
+  "device": "ard-w-12",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T20:55:24.393021Z",
+  "end": "2025-09-09T21:13:18.993968Z",
+  "minutes": 17.9,
+  "replay_delay_min": null,
+  "messages": 1053
+ },
+ {
+  "campaign_id": "C043",
+  "device": "ard-w-12",
+  "attack_type": "replay",
+  "start": "2025-09-09T22:43:00.558394Z",
+  "end": "2025-09-09T22:59:16.150769Z",
+  "minutes": 16.3,
+  "replay_delay_min": 26.8,
+  "messages": 956
+ },
+ {
+  "campaign_id": "C044",
+  "device": "ard-w-12",
+  "attack_type": "bias_offset",
+  "start": "2025-09-10T00:22:16.795909Z",
+  "end": "2025-09-10T00:37:23.857542Z",
+  "minutes": 15.1,
+  "replay_delay_min": null,
+  "messages": 888
+ },
+ {
+  "campaign_id": "C045",
+  "device": "ard-w-12",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-10T01:22:54.055849Z",
+  "end": "2025-09-10T01:32:47.197149Z",
+  "minutes": 9.9,
+  "replay_delay_min": null,
+  "messages": 581
+ },
+ {
+  "campaign_id": "C046",
+  "device": "ard-w-15",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T17:08:08.592058Z",
+  "end": "2025-09-09T17:26:13.363639Z",
+  "minutes": 18.1,
+  "replay_delay_min": null,
+  "messages": 2088
+ },
+ {
+  "campaign_id": "C047",
+  "device": "ard-w-15",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-09T19:05:36.963722Z",
+  "end": "2025-09-09T19:13:43.501214Z",
+  "minutes": 8.1,
+  "replay_delay_min": null,
+  "messages": 936
+ },
+ {
+  "campaign_id": "C048",
+  "device": "ard-w-15",
+  "attack_type": "replay",
+  "start": "2025-09-09T20:44:27.843417Z",
+  "end": "2025-09-09T20:54:44.624099Z",
+  "minutes": 10.3,
+  "replay_delay_min": 44.6,
+  "messages": 1188
+ },
+ {
+  "campaign_id": "C049",
+  "device": "ard-w-15",
+  "attack_type": "bias_offset",
+  "start": "2025-09-09T22:47:10.239256Z",
+  "end": "2025-09-09T23:09:05.563712Z",
+  "minutes": 21.9,
+  "replay_delay_min": null,
+  "messages": 2534
+ },
+ {
+  "campaign_id": "C050",
+  "device": "ard-w-15",
+  "attack_type": "stealthy_fdi",
+  "start": "2025-09-10T00:02:01.157198Z",
+  "end": "2025-09-10T00:15:51.359812Z",
+  "minutes": 13.8,
+  "replay_delay_min": null,
+  "messages": 1598
+ }
+]

@@ -1,0 +1,8 @@
+# cloud (codespace): security_agent.py + train_agent.py
+numpy
+xgboost
+scikit-learn
+fastapi
+uvicorn
+httpx
+pydantic>=2

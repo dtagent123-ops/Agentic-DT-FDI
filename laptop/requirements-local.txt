@@ -1,0 +1,4 @@
+# laptop: digital_twin.py + local_executor.py + dashboard.py
+fastapi
+uvicorn
+pydantic>=2

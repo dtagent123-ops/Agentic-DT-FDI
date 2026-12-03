@@ -1,7 +1,7 @@
 # An Agentic AI-Based Framework for Detecting and Mitigating False Data Injection Attacks in IoT Digital Twins
 
 Graduation project (CYB 499), King Saud University, College of Applied Studies, Department of Computer Science and Engineering, Fall 2026.
-Supervisor: Dr. Fatimah Alakeel. Team: Amjad Alfifi, Aljawharah Alghamdi, Ekram Althrwi, Faizah Ghazwani, Rawa Khateeb.
+
 
 An Agentic AI stands as a security gate between an IoT device and its digital twin. Every sensor reading goes to the agent before it can update the twin. The agent:
 

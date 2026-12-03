@@ -59,9 +59,51 @@ Agentic-DT-FDI/
     └── inject_campaigns.py         injects the FDI attack campaigns into the benign readings
 ```
 
-## 3. Requirements
+## 2.1 How the code maps to the report
 
-**Laptop (Windows 10/11)**
+**Framework layers (Figure 5.2 of the report)**
+
+| Layer | Code |
+|---|---|
+| Physical layer (sensor readings of the weather station `ard-w-01`) | `data/` (DataSense readings with injected FDI attacks), replayed in time order by `laptop/digital_twin.py` |
+| Digital twin layer | `laptop/digital_twin.py` (holds each reading until the agent answers), `laptop/local_executor.py` (carries out isolate, roll back, release and restore), `laptop/dashboard.py` + `dashboard.html` |
+| Cloud Agentic AI layer | `cloud/security_agent.py` (detection, rule-based engine, incidents), Ollama + Llama 3.2 (explanations) |
+| Secure link | `laptop/run_twin.ps1`, `laptop/tunnel.ps1`, `cloud/start_agent.sh` (SSH tunnel, API keys) |
+
+**Agent workflow (Figure 5.3 of the report)**
+
+| Step | Where in the code |
+|---|---|
+| 1. Monitor: 37 features per reading, including CUSUM | `ChannelState` and `DeviceBoard` in `cloud/security_agent.py` |
+| 2. Detect: XGBoost, suspicious when P(fake) ≥ 0.7 | `cloud/security_agent.py` (model trained by `cloud/train_agent.py`, saved in `cloud/models/`) |
+| 3. Confirm: ≥ 3 of the last 30 readings and ≥ 3 channels | rule-based engine in `cloud/security_agent.py` |
+| 4. Isolate and roll back | decided in `cloud/security_agent.py`, carried out on the twin by `laptop/local_executor.py` |
+| 5. Explain | `cloud/security_agent.py` sends each incident to Llama 3.2 on Ollama, in the background |
+| 6. Recover: release after 60 clean readings, restore held readings | `cloud/security_agent.py` (decision) and `laptop/local_executor.py` (`release`, `restore`) |
+
+**Methodology and results**
+
+| Report part | Code |
+|---|---|
+| Chapter 6: FDI attack injection (bias offset, replay, stealthy drift) | `data_preparation/inject_campaigns.py` |
+| Chapter 6: time-based split (60 % training, 40 % testing) and model training | `cloud/train_agent.py` |
+| Chapter 6: class distribution and attack campaign tables | `cloud/dataset_summary.py` |
+| Chapter 7: all result tables (detection, attack types, response time, twin protection, campaigns, LLM behaviour) | `laptop/evaluate_agent.py` |
+
+The models in `cloud/models/` and the code in this repository are the version that produced the results in the report.
+
+## 3. Requirements and programming environment
+
+**Programming environment**
+
+| Item | Laptop (digital twin layer) | Cloud (Agentic AI layer) |
+|---|---|---|
+| Operating system | Windows 10/11 | Linux (GitHub Codespace, Ubuntu) |
+| Language | Python 3.10 or newer, PowerShell | Python 3.10 or newer, Bash |
+| Python libraries | FastAPI, Uvicorn, Pydantic (`laptop/requirements-local.txt`) | NumPy, XGBoost, scikit-learn, FastAPI, Uvicorn, HTTPX, Pydantic (`cloud/requirements-cloud.txt`) |
+| Other software | Git, GitHub CLI (`gh`), a web browser for the dashboard | Ollama with the Llama 3.2 model |
+
+**Install on the laptop**
 - Python 3.10 or newer: <https://www.python.org/downloads/> (tick *Add python.exe to PATH* while installing)
 - Git: <https://git-scm.com/download/win>
 - GitHub CLI: `winget install --id GitHub.cli`

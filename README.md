@@ -17,7 +17,7 @@ An Agentic AI stands as a security gate between an IoT device and its digital tw
 
 | Part | Where it runs | Folder | What it does |
 |---|---|---|---|
-| Digital twin layer | Your **Windows laptop**, in **Visual Studio Code** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
+| Digital twin layer |**Windows laptop**, in **Visual Studio Code** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
 | Cloud Agentic AI layer | A **GitHub Codespace** | `cloud/` | The security agent (XGBoost + rules) and the language model (Llama 3.2 on Ollama) |
 | Link | Between the two | | An encrypted SSH tunnel opened by the GitHub CLI |
 

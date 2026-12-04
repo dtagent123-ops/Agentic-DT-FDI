@@ -17,12 +17,12 @@ An Agentic AI stands as a security gate between an IoT device and its digital tw
 
 | Part | Where it runs | Folder | What it does |
 |---|---|---|---|
-| Digital twin layer | Your **Windows laptop** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
+| Digital twin layer | Your **Windows laptop**, in **Visual Studio Code** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
 | Cloud Agentic AI layer | A **GitHub Codespace** | `cloud/` | The security agent (XGBoost + rules) and the language model (Llama 3.2 on Ollama) |
 | Link | Between the two | | An encrypted SSH tunnel opened by the GitHub CLI |
 
 ```
- laptop (Windows)                                     GitHub Codespace (cloud)
+ laptop (Windows, VS Code)                            GitHub Codespace (cloud)
  ┌──────────────────────────────┐   SSH tunnel   ┌───────────────────────────────┐
  │ digital_twin.py              │ -L 8000 ─────► │ security_agent.py  :8000      │
  │ local_executor.py  :8001     │ ◄───── -R 8001 │   XGBoost + safety rules      │
@@ -37,7 +37,7 @@ Every service listens on `127.0.0.1` only, so nothing is open to the internet. E
 ```
 Agentic-DT-FDI/
 ├── README.md
-├── laptop/                         runs on the Windows laptop
+├── laptop/                         runs on the Windows laptop (Visual Studio Code)
 │   ├── run_twin.ps1                ONE command that runs the whole system
 │   ├── tunnel.ps1                  opens the SSH tunnel only (used for evaluation)
 │   ├── digital_twin.py             the digital twin (replays the sensor readings)
@@ -99,11 +99,13 @@ The models in `cloud/models/` and the code in this repository are the version th
 | Item | Laptop (digital twin layer) | Cloud (Agentic AI layer) |
 |---|---|---|
 | Operating system | Windows 10/11 | Linux (GitHub Codespace, Ubuntu) |
+| Editor | Visual Studio Code with the Python extension, using its PowerShell terminal | The codespace editor (Visual Studio Code in the browser) and its Bash terminal |
 | Language | Python 3.10 or newer, PowerShell | Python 3.10 or newer, Bash |
 | Python libraries | FastAPI, Uvicorn, Pydantic (`laptop/requirements-local.txt`) | NumPy, XGBoost, scikit-learn, FastAPI, Uvicorn, HTTPX, Pydantic (`cloud/requirements-cloud.txt`) |
 | Other software | Git, GitHub CLI (`gh`), a web browser for the dashboard | Ollama with the Llama 3.2 model |
 
 **Install on the laptop**
+- Visual Studio Code: <https://code.visualstudio.com/> and, inside it, the **Python** extension (Extensions icon on the left → search *Python* → Install)
 - Python 3.10 or newer: <https://www.python.org/downloads/> (tick *Add python.exe to PATH* while installing)
 - Git: <https://git-scm.com/download/win>
 - GitHub CLI: `winget install --id GitHub.cli`
@@ -137,21 +139,29 @@ You do not need to download the model yourself: `start_agent.sh` downloads `llam
 
 The trained models are already in `cloud/models/`, so you do **not** need to train. To train again, see [Section 7](#7-optional-rebuild-the-data-and-retrain).
 
-### Step 3. Prepare the laptop (in PowerShell)
+### Step 3. Prepare the laptop (in Visual Studio Code)
+
+1. Open **Visual Studio Code** on the laptop.
+2. Open a terminal: **Terminal → New Terminal**. On Windows it opens **PowerShell** by default. If it shows another shell, choose **PowerShell** from the **˅** arrow next to the **+** in the terminal panel.
+3. Run these commands in that terminal:
 
 ```powershell
 gh auth login                                   # choose GitHub.com, HTTPS, log in with the browser
 gh auth refresh -h github.com -s codespace      # allows SSH to your codespace
 gh codespace list                               # your codespace must appear here
 
-git clone https://github.com/<your-username>/Agentic-DT-FDI.git
+git clone https://github.com/dtagent123-ops/Agentic-DT-FDI.git
 cd Agentic-DT-FDI\laptop
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-local.txt
 ```
 
-### Step 4. Unpack the data (on the laptop, inside `Agentic-DT-FDI\laptop`)
+4. Open the project folder: **File → Open Folder… → Agentic-DT-FDI**. When VS Code asks, choose the interpreter `laptop\.venv` (or press **Ctrl+Shift+P → Python: Select Interpreter**).
+
+From now on, every laptop command in this guide is run in the **VS Code terminal** (PowerShell). Each new terminal must be inside `Agentic-DT-FDI\laptop`: run `cd laptop` if it opens in the project folder.
+
+### Step 4. Unpack the data (in the VS Code terminal on the laptop, inside `Agentic-DT-FDI\laptop`)
 
 ```powershell
 python -c "import gzip,shutil; shutil.copyfileobj(gzip.open('../data/attacked_whole-network3_campaigns.json.gz','rb'), open('../data/attacked_whole-network3_campaigns.json','wb'))"
@@ -159,14 +169,14 @@ python -c "import gzip,shutil; shutil.copyfileobj(gzip.open('../data/attacked_wh
 
 This writes `data/attacked_whole-network3_campaigns.json` (about 390 MB). `digital_twin.py` finds it there by itself.
 
-> If you have more than one codespace, open `laptop\run_twin.ps1` and `laptop\tunnel.ps1` and write the codespace name (from `gh codespace list`) in `$CS = ""`.
+> If you have more than one codespace, open `laptop\run_twin.ps1` and `laptop\tunnel.ps1` in VS Code and write the codespace name (from `gh codespace list`) in `$CS = ""`.
 > If you named the repository differently, change `$WORKDIR` in the same two files to `/workspaces/<repository-name>/cloud`.
 
 ---
 
 ## 5. Run the system
 
-On the laptop, in PowerShell, inside `Agentic-DT-FDI\laptop`, run **one command**:
+On the laptop, in the **VS Code terminal** (PowerShell), inside `Agentic-DT-FDI\laptop`, run **one command**:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File run_twin.ps1
@@ -180,7 +190,7 @@ It does everything in order:
 4. **Twin:** starts `digital_twin.py` and opens the dashboard at <http://127.0.0.1:8050>.
 5. **Clean-up:** when the twin finishes, it closes the tunnel. The agent keeps running on the codespace.
 
-When the replay ends, the twin window waits for **Enter** so you can keep looking at the dashboard.
+When the replay ends, the twin terminal waits for **Enter** so you can keep looking at the dashboard.
 
 **Demo speed (optional).** By default the readings are sent as fast as possible, in batches of 500. For a presentation, set the speed before the command:
 
@@ -201,7 +211,7 @@ The run writes `laptop\run_log.jsonl`, `run_log.removed.json` and `run_log.resto
    curl.exe -s http://127.0.0.1:8000/health -H "X-API-Key: $((Get-Content .dtg_keys)[0])"
    ```
 
-2. Run the evaluation. Do this **before** you press Enter in the twin window, because the tunnel is still open then. Open a second PowerShell window, inside `Agentic-DT-FDI\laptop`:
+2. Run the evaluation. Do this **before** you press Enter in the twin terminal, because the tunnel is still open then. Open a **second terminal in VS Code** (the **+** button in the terminal panel), go inside `Agentic-DT-FDI\laptop`, and run:
 
    ```powershell
    .venv\Scripts\activate
@@ -209,7 +219,7 @@ The run writes `laptop\run_log.jsonl`, `run_log.removed.json` and `run_log.resto
    python evaluate_agent.py run_log.jsonl --agent http://127.0.0.1:8000
    ```
 
-3. If you already closed the twin, open the tunnel first in its own window, then run step 2:
+3. If you already closed the twin, open the tunnel first in its own VS Code terminal, then run step 2 in another one:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File tunnel.ps1
@@ -221,7 +231,7 @@ The run writes `laptop\run_log.jsonl`, `run_log.removed.json` and `run_log.resto
 
 The tables are computed only on the test part (the last 40 % of the data in time), which the detector never saw in training.
 
-**Stop the agent and the codespace when you finish:**
+**Stop the agent and the codespace when you finish** (in the VS Code terminal on the laptop):
 
 ```powershell
 gh codespace ssh -- "bash /workspaces/Agentic-DT-FDI/cloud/start_agent.sh stop"
@@ -279,7 +289,7 @@ You only need this to reproduce the data preparation and training from the start
 | `No codespace found` | Run `gh auth login`, then `gh auth refresh -h github.com -s codespace`, then `gh codespace list`. |
 | `the tunnel did not come up` | Another tunnel window (`tunnel.ps1`) is still open. Close it and run again. |
 | `the agent did not start` | In the codespace: `tail -n 30 /workspaces/Agentic-DT-FDI/cloud/agent.log`. |
-| `None of [...] found` | The data is not unpacked. Do [Step 4](#step-4-unpack-the-data-on-the-laptop-inside-agentic-dt-fdilaptop). |
+| `None of [...] found` | The data is not unpacked. Do [Step 4](#step-4-unpack-the-data-in-the-vs-code-terminal-on-the-laptop-inside-agentic-dt-fdilaptop). |
 | `WARNING: ollama not installed` | Install Ollama in the codespace (Step 2). Without it the agent still works, but uses rule-based explanations instead of the language model. |
 | PowerShell blocks the script | Always start the scripts with `powershell -ExecutionPolicy Bypass -File ...`. |
 

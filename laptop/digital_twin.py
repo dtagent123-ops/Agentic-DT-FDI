@@ -24,7 +24,7 @@ CHANNELS = [                        # all numeric channels of the station
 ]
 SCENARIO = os.getenv("SCENARIO", "combined")      # "bias" | "replay" | "stealthy" | "combined"
 FAST = os.getenv("FAST", "1") == "1"              # 1 = fast mode: readings go to the agent in batches, no waiting
-BATCH_SIZE = int(os.getenv("BATCH_SIZE", "500"))  #     (the agent's decisions are exactly the same as one by one)
+BATCH_SIZE = int(os.getenv("BATCH_SIZE", "50"))   #     (the agent's decisions are exactly the same as one by one)
 SPEED = float(os.getenv("SPEED", "20"))           # only when FAST = 0: 1 = real speed, 20 = 20x faster
 SHOW_SPEED = float(os.getenv("SHOW_SPEED", "0"))  # FAST mode for a demo: replay at this many times real speed
                                                   # (e.g. 60 -> the 12 h of data in 12 min); 0 = as fast as possible

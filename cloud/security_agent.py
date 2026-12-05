@@ -1,4 +1,3 @@
-
 import asyncio
 import itertools
 import json
@@ -31,7 +30,7 @@ class C:
     LOCAL_URL = _env("LOCAL_URL", "http://127.0.0.1:8001")      # laptop Local FastAPI (reverse tunnel)
     OLLAMA_URL = _env("OLLAMA_URL", "http://127.0.0.1:11434")   # Ollama on the codespace itself
     OLLAMA_MODEL = _env("OLLAMA_MODEL", "llama3.2")             # `ollama list` on the laptop
-    OLLAMA_TIMEOUT = _env("OLLAMA_TIMEOUT", 150.0, float)   # time for ONE analysis (waiting for a free slot is not counted)
+    OLLAMA_TIMEOUT = _env("OLLAMA_TIMEOUT", 300.0, float)    # time for ONE analysis (waiting for a free slot is not counted);                                                       # generous because it runs in the background: the rules never wait for it
     LLM_MAX_TOKENS = _env("LLM_MAX_TOKENS", 180, int)       # short answers = fast answers on a CPU
     AGENT_API_KEY = _env("AGENT_API_KEY", "")                   # twin  -> cloud  (same value on both sides)
     LOCAL_API_KEY = _env("LOCAL_API_KEY", "")                   # cloud -> laptop (same value on both sides)

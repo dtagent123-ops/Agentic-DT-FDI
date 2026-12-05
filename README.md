@@ -2,7 +2,6 @@
 
 Graduation project (CYB 499), King Saud University, College of Applied Studies, Department of Computer Science and Engineering, Fall 2026.
 
-
 An Agentic AI stands as a security gate between an IoT device and its digital twin. Every sensor reading goes to the agent before it can update the twin. The agent:
 
 1. **monitors** each reading (37 features, including a CUSUM drift feature),
@@ -17,7 +16,7 @@ An Agentic AI stands as a security gate between an IoT device and its digital tw
 
 | Part | Where it runs | Folder | What it does |
 |---|---|---|---|
-| Digital twin layer |**Windows laptop**, in **Visual Studio Code** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
+| Digital twin layer | Your **Windows laptop**, in **Visual Studio Code** | `laptop/` | The digital twin, the local service that carries out the agent's commands, and the web dashboard |
 | Cloud Agentic AI layer | A **GitHub Codespace** | `cloud/` | The security agent (XGBoost + rules) and the language model (Llama 3.2 on Ollama) |
 | Link | Between the two | | An encrypted SSH tunnel opened by the GitHub CLI |
 
@@ -192,7 +191,7 @@ It does everything in order:
 
 When the replay ends, the twin terminal waits for **Enter** so you can keep looking at the dashboard.
 
-**Demo speed (optional).** By default the readings are sent as fast as possible, in batches of 500. For a presentation, set the speed before the command:
+**Demo speed (optional).** By default the readings are sent as fast as possible, in batches of 50. For a presentation, set the speed before the command:
 
 ```powershell
 $env:SHOW_SPEED = "60"     # 60x real speed: the 12 hours of data take about 12 minutes

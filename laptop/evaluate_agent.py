@@ -16,7 +16,7 @@ Tables
   5  Protection of the digital twin  no defence vs. XGBoost filter only vs. the proposed agentic AI
   6  Results per attack campaign
   7  Agent and LLM behaviour         (needs --agent)
-  8  Timeline of each attack campaign  start, end, detection, isolation and release, in data time and in run time
+  8  Timing of each attack campaign   start, end, and when the attack was detected, isolated and back to normal
 
 Writes evaluation_report.html (the tables, ready to copy into Word), evaluation_report.json and
 evaluation_tables.csv.
@@ -192,15 +192,11 @@ def table_rows(R):
                 f1(c["delay_s"]), pc(c["coverage"]), pc(c["blocked"]),
                 TYPE_NAME.get(c["predicted"], c["predicted"] or "—") + (" ✓" if c["type_ok"] else "")] for c in R["campaigns"]]))
     utc = lambda t: "—" if t is None else datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M:%S")   # noqa: E731
-    T.append(("Table 8. Timeline of each attack campaign (test part; times after the attack start, in seconds)",
-              ["Campaign", "Attack type", "Attack start (data time, UTC)", "Attack end (data time, UTC)", "Attack duration (s)",
-               "First detection (s)", "Device isolated (s)", "Device released, back to normal (s)",
-               "Attack duration, run time (s)", "First detection, run time (s)", "Device isolated, run time (s)",
-               "Device released, run time (s)"],
-              [[c["id"], TYPE_NAME.get(c["type"], c["type"]), utc(c["t0"]), utc(c["t1"]), f1(c["duration_s"]),
-                f1(c["delay_s"]), f1(c["isolate_s"]), f1(c["release_s"]),
-                f1(c["run_duration_s"]), f1(c["run_delay_s"]), f1(c["run_isolate_s"]), f1(c["run_release_s"])]
-               for c in R["campaigns"]]))
+    T.append(("Table 8. Timing of each attack campaign (seconds after the attack start)",
+              ["Campaign", "Attack type", "Start (UTC)", "End (UTC)", "Detected after (s)", "Isolated after (s)",
+               "Back to normal after (s)"],
+              [[c["id"], TYPE_NAME.get(c["type"], c["type"]), utc(c["t0"]), utc(c["t1"]),
+                f1(c["delay_s"]), f1(c["isolate_s"]), f1(c["release_s"])] for c in R["campaigns"]]))
     a = R.get("agent")
     if a:
         T.append(("Table 7. Agent and LLM behaviour (whole run)",
@@ -256,12 +252,13 @@ def evaluate(rows, cutoff, agent):
             det_delays.append(first["ts"] - c["t0"])
         if iso:
             iso_delays.append(iso["ts"] - c["t0"])
-        # release: the first reading of the device after the isolation that is no longer quarantined
-        # (the agent saw 60 clean readings, watched 30 more, and put the device back), before the next campaign
+        # release: the first reading of the device AFTER THE ATTACK ENDED that is no longer quarantined
+        # (the agent saw 60 clean readings, watched 30 more, and put the device back), before the next campaign.
+        # Searching only after the attack end skips readings of channels that were not quarantined yet during the attack.
         nxt = next((d["t0"] for d in camps_all if d["t0"] > c["t0"]), float("inf"))
         rel = None
         if iso:
-            rel = next((r for r in rows[idx[id(iso)]:] if r["ts"] > iso["ts"] and r["ts"] < nxt
+            rel = next((r for r in rows[idx[id(iso)]:] if r["ts"] > max(iso["ts"], c["t1"]) and r["ts"] < nxt
                         and r["sensor_id"] in c["sensors"] and not r.get("quarantined_twin")), None)
         # run time (wall clock): the same events measured on the clock of the machine during the run
         w0, w1 = wall_of(rs[0]), wall_of(rs[-1])
@@ -435,9 +432,6 @@ def main():
     if cutoff is None:
         print("WARNING: no train/test cut-off (train with --test-from 0.6, or pass --cutoff). Scoring the whole run.\n")
 
-    if not any(wall_of(r) is not None for r in rows[:1000]):
-        print("NOTE: run_log.jsonl has no run-time (wall-clock) field, so the run-time columns of table 8 are empty.\n"
-              "      Add  \"wall_ts\": time.time()  to the line that digital_twin.py logs for each reading, and run again.\n")
     R = evaluate(rows, cutoff, agent)
     tables = table_rows(R)
     for title, head, trows in tables:                                   # console

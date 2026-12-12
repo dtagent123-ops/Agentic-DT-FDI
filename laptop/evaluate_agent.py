@@ -16,6 +16,7 @@ Tables
   5  Protection of the digital twin  no defence vs. XGBoost filter only vs. the proposed agentic AI
   6  Results per attack campaign
   7  Agent and LLM behaviour         (needs --agent)
+  8  Timeline of each attack campaign  start, end, detection, isolation and release, in data time and in run time
 
 Writes evaluation_report.html (the tables, ready to copy into Word), evaluation_report.json and
 evaluation_tables.csv.
@@ -37,6 +38,10 @@ TYPE_NAME = {"bias_offset": "Bias offset", "replay": "Replay", "stealthy_fdi": "
 CAMPAIGN_GAP_S = 120          # used only when the log has no campaign id
 CONTAINED = 0.95              # a campaign is contained when >= 95 % of its attacked readings never reached the twin
 MARGIN_S = 300                # an incident up to 5 min after a campaign still belongs to it
+# Run time (wall clock) of each reading: the first of these fields found in run_log.jsonl is used.
+# If none is there, the run-time columns of table 8 stay empty: add  "wall_ts": time.time()  to the log line
+# that digital_twin.py writes for every reading, and run again.
+WALL_FIELDS = ("wall_ts", "wall", "wall_time", "t_wall", "recv_ts", "received_at", "logged_at", "processed_at")
 
 nan = float("nan")
 mean = lambda x: statistics.fmean(x) if x else nan                     # noqa: E731
@@ -75,6 +80,20 @@ def load(path):
         r["held"] = not r.get("applied", True) and not r["restored"] and not dropped   # never reached the twin
         r["removed"] = dropped or (r["sensor_id"].split(" ", 1)[-1], round(r["ts"], 3)) in removed   # rolled back
     return rows
+
+
+def wall_of(r):
+    """Run time (seconds since the epoch) of a reading, or None if the log has no wall-clock field."""
+    for k in WALL_FIELDS:
+        v = r.get(k)
+        if isinstance(v, (int, float)):
+            return float(v)
+        if isinstance(v, str):
+            try:
+                return datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                pass
+    return None
 
 
 def agent_get(url, key, path):
@@ -172,6 +191,16 @@ def table_rows(R):
               [[c["id"], TYPE_NAME.get(c["type"], c["type"]), c["start"], f"{c['readings']:,}", "Yes" if c["detected"] else "No",
                 f1(c["delay_s"]), pc(c["coverage"]), pc(c["blocked"]),
                 TYPE_NAME.get(c["predicted"], c["predicted"] or "—") + (" ✓" if c["type_ok"] else "")] for c in R["campaigns"]]))
+    utc = lambda t: "—" if t is None else datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M:%S")   # noqa: E731
+    T.append(("Table 8. Timeline of each attack campaign (test part; times after the attack start, in seconds)",
+              ["Campaign", "Attack type", "Attack start (data time, UTC)", "Attack end (data time, UTC)", "Attack duration (s)",
+               "First detection (s)", "Device isolated (s)", "Device released, back to normal (s)",
+               "Attack duration, run time (s)", "First detection, run time (s)", "Device isolated, run time (s)",
+               "Device released, run time (s)"],
+              [[c["id"], TYPE_NAME.get(c["type"], c["type"]), utc(c["t0"]), utc(c["t1"]), f1(c["duration_s"]),
+                f1(c["delay_s"]), f1(c["isolate_s"]), f1(c["release_s"]),
+                f1(c["run_duration_s"]), f1(c["run_delay_s"]), f1(c["run_isolate_s"]), f1(c["run_release_s"])]
+               for c in R["campaigns"]]))
     a = R.get("agent")
     if a:
         T.append(("Table 7. Agent and LLM behaviour (whole run)",
@@ -179,28 +208,10 @@ def table_rows(R):
                    "Re-isolated", "False incidents per hour"],
                   [[a["incidents"], f"{a['llm']} ({pc(ratio(a['llm'], a['analysed']))})", a["kept"], a["changed"], a["escalated"],
                     a["requarantines"], f"{R['false_incidents_per_hour']:.2f}"]]))
-    q = R.get("llm_quality")
-    if q and q["explained"]:
-        T.append(("Table 8. Quality of the LLM explanations (whole run)",
-                  ["Metric", "Value"],
-                  [["Attack events explained by the LLM", f"{q['explained']}"],
-                   ["Valid structured answers (type, severity, action, text)", pc(q["valid"])],
-                   [f"Attack type correct (vs. ground truth, {q['real']} real attacks)", pc(q["type_ok"])],
-                   ["Agreement with the detector's attack type", pc(q["agree_detector"])],
-                   ["Explanation cites the right evidence (keyword check)", pc(q["grounded"])],
-                   ["Real attacks rated high severity", pc(q["high_sev"])],
-                   ["Proposed action = safety-rule action", pc(q["action_agree"])],
-                   ["Median time per explanation", f"{q['latency_median']:.1f} s"]]))
     return T
 
 
 # ------------------------------------------------------------------------------------------- main
-# words an explanation of each attack type should use (it names the evidence the agent saw)
-EVIDENCE_WORDS = {"bias_offset": ("offset", "shift", "bias", "constant", "deviat", "jump", "higher", "lower", "baseline"),
-                  "replay": ("replay", "repeat", "earlier", "recorded", "old ", "previous", "duplicate", "same sequence"),
-                  "stealthy_fdi": ("drift", "gradual", "slow", "stealth", "trend", "creep", "subtle", "small")}
-
-
 def evaluate(rows, cutoff, agent):
     test = [r for r in rows if cutoff is None or r["ts"] >= cutoff]
     camps_all = campaigns(rows)
@@ -245,9 +256,24 @@ def evaluate(rows, cutoff, agent):
             det_delays.append(first["ts"] - c["t0"])
         if iso:
             iso_delays.append(iso["ts"] - c["t0"])
+        # release: the first reading of the device after the isolation that is no longer quarantined
+        # (the agent saw 60 clean readings, watched 30 more, and put the device back), before the next campaign
+        nxt = next((d["t0"] for d in camps_all if d["t0"] > c["t0"]), float("inf"))
+        rel = None
+        if iso:
+            rel = next((r for r in rows[idx[id(iso)]:] if r["ts"] > iso["ts"] and r["ts"] < nxt
+                        and r["sensor_id"] in c["sensors"] and not r.get("quarantined_twin")), None)
+        # run time (wall clock): the same events measured on the clock of the machine during the run
+        w0, w1 = wall_of(rs[0]), wall_of(rs[-1])
+        wd = lambda ev: (wall_of(ev) - w0) if ev is not None and w0 is not None and wall_of(ev) is not None else None   # noqa: E731
         R["campaigns"].append({"id": c["id"], "type": c["type"],
                                "start": datetime.fromtimestamp(c["t0"], timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                                "readings": len(rs), "detected": bool(first), "delay_s": first["ts"] - c["t0"] if first else None,
+                               "t0": c["t0"], "t1": c["t1"], "duration_s": c["t1"] - c["t0"],
+                               "isolate_s": iso["ts"] - c["t0"] if iso else None,
+                               "release_s": rel["ts"] - c["t0"] if rel else None,
+                               "run_duration_s": (w1 - w0) if w0 is not None and w1 is not None else None,
+                               "run_delay_s": wd(first), "run_isolate_s": wd(iso), "run_release_s": wd(rel),
                                "coverage": ratio(sum(r["flag"] for r in rs), len(rs)),
                                "blocked": ratio(sum(r["held"] or r["removed"] for r in rs), len(rs)),   # never reached, or rolled back
                                "blocked_filter": ratio(sum(r["flag"] for r in rs), len(rs)),
@@ -310,38 +336,6 @@ def evaluate(rows, cutoff, agent):
                       "changed": sum(s["analysis"].get("recommended_action") != s["action"].get("action") for s in both),
                       "escalated": sum(s.get("status") in ("escalated", "escalated_closed") for s in rs),
                       "requarantines": sum(s.get("requarantines") or 0 for s in rs)}
-        # table 8 - quality of the LLM's explanations (one per attack event). The true attack type is the campaign
-        # the incident started in; an incident outside every campaign is a false alarm the LLM still had to explain.
-        def true_type(iid):
-            t = first_seen.get(iid)
-            return next((c["type"] for c in camps_all if t is not None and c["t0"] - 5 <= t <= c["t1"] + MARGIN_S), None)
-        llm_rows = [s for s in an if (s["analysis"].get("source") or "").startswith("ollama")]
-        ex = []
-        for s in llm_rows:
-            a_ = s["analysis"]
-            votes = s.get("votes") or {}
-            det = max(votes, key=votes.get) if votes else None
-            tt = true_type(s.get("id"))
-            text = (a_.get("explanation") or "").lower()
-            valid = (a_.get("attack_type") in TYPES and a_.get("severity") in ("low", "medium", "high")
-                     and a_.get("recommended_action") in ("quarantine_channel", "quarantine_and_rollback", "alert_only")
-                     and len(text) >= 20)
-            ex.append({"id": s.get("id"), "sensor": s.get("sensor_id"), "true": tt, "llm": a_.get("attack_type"),
-                       "detector": det, "severity": a_.get("severity"), "action": a_.get("recommended_action"),
-                       "rules": (s.get("action") or {}).get("action"), "valid": valid,
-                       "grounded": bool(tt) and any(k in text for k in EVIDENCE_WORDS.get(tt, ())),
-                       "latency_s": a_.get("latency_s"), "explanation": a_.get("explanation") or ""})
-        real = [e for e in ex if e["true"]]
-        lat = [float(e["latency_s"]) for e in ex if isinstance(e["latency_s"], (int, float))]
-        R["llm_quality"] = {"explained": len(ex), "valid": ratio(sum(e["valid"] for e in ex), len(ex)),
-                            "real": len(real), "type_ok": ratio(sum(e["llm"] == e["true"] for e in real), len(real)),
-                            "agree_detector": ratio(sum(e["llm"] == e["detector"] for e in ex if e["detector"]),
-                                                    sum(1 for e in ex if e["detector"])),
-                            "grounded": ratio(sum(e["grounded"] for e in real), len(real)),
-                            "high_sev": ratio(sum(e["severity"] == "high" for e in real), len(real)),
-                            "action_agree": ratio(sum(e["action"] == e["rules"] for e in ex if e["rules"]),
-                                                  sum(1 for e in ex if e["rules"])),
-                            "latency_median": statistics.median(lat) if lat else nan, "rows": ex}
     return R
 
 
@@ -441,6 +435,9 @@ def main():
     if cutoff is None:
         print("WARNING: no train/test cut-off (train with --test-from 0.6, or pass --cutoff). Scoring the whole run.\n")
 
+    if not any(wall_of(r) is not None for r in rows[:1000]):
+        print("NOTE: run_log.jsonl has no run-time (wall-clock) field, so the run-time columns of table 8 are empty.\n"
+              "      Add  \"wall_ts\": time.time()  to the line that digital_twin.py logs for each reading, and run again.\n")
     R = evaluate(rows, cutoff, agent)
     tables = table_rows(R)
     for title, head, trows in tables:                                   # console
@@ -455,19 +452,7 @@ def main():
         wr = csv.writer(f)
         for title, head, trows in tables:
             wr.writerow([title]); wr.writerow(head); wr.writerows(trows); wr.writerow([])
-    extra = ""
-    q = R.get("llm_quality")
-    if q and q["rows"]:
-        # every LLM explanation, with empty columns the team fills in (human rating, 1 = poor ... 5 = excellent)
-        with open("llm_explanations.csv", "w", newline="", encoding="utf-8-sig") as f:
-            wr = csv.writer(f)
-            wr.writerow(["Incident", "Sensor", "True attack type", "LLM attack type", "Severity", "LLM action",
-                         "Rules action", "Explanation", "Clarity (1-5)", "Correctness (1-5)", "Usefulness (1-5)"])
-            for e in q["rows"]:
-                wr.writerow([e["id"], e["sensor"], TYPE_NAME.get(e["true"], "false alarm") if e["true"] else "false alarm",
-                             TYPE_NAME.get(e["llm"], e["llm"]), e["severity"], e["action"], e["rules"], e["explanation"], "", "", ""])
-        extra = ", llm_explanations.csv"
-    print(f"\nwritten: {a.out}.html, {a.out}.json, evaluation_tables.csv, confusion_matrix.svg{extra}")
+    print(f"\nwritten: {a.out}.html, {a.out}.json, evaluation_tables.csv, confusion_matrix.svg")
 
 
 if __name__ == "__main__":
